@@ -152,8 +152,8 @@ El instalador usa un script VBScript. Windows está retirando VBScript: ya es un
 | | |
 |---|---|
 | Gravedad | Media |
-| Versiones afectadas | 1.4.0 – 1.5.0 (primera publicación del 27/11/2026) |
-| Corregido en | 1.5.0 (entregables actualizados el 27/11/2026) |
+| Versiones afectadas | 1.4.0 – 1.5.0 |
+| Corregido en | 1.5.1 |
 
 **Qué pasaba.** En una máquina de generación 2 de Hyper-V, el firmware mostraba «The boot loader failed». Fallaba igual con y sin Secure Boot.
 
@@ -173,7 +173,7 @@ El instalador usa un script VBScript. Windows está retirando VBScript: ya es un
 
 **Cómo se evita que vuelva.** Una prueba automática exige que el asistente use las variantes sin aviso, la carpeta Oscdimg del ADK y la carpeta `bootbins`.
 
-**Qué hacer si te ha pasado.** Descarga de nuevo `Eureka_CyberKit_USB_WindowsPE.zip` y vuelve a generar la memoria o la ISO. En un equipo físico, la ISO anterior arrancaba si pulsabas una tecla en cuanto aparecía el aviso.
+**Qué hacer si te ha pasado.** Descarga `Eureka_CyberKit_USB_WindowsPE.zip` de la 1.5.1 y vuelve a generar la memoria o la ISO. En un equipo físico, la ISO anterior arrancaba si pulsabas una tecla en cuanto aparecía el aviso.
 
 ---
 ## Errores de versiones anteriores (resumen)

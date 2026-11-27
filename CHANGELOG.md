@@ -1,6 +1,15 @@
-﻿# Bitácora de versiones
+# Bitácora de versiones
 
 El detalle de cada error corregido (qué pasaba, por qué y cómo se ha solucionado) está en [REGISTRO-DE-ERRORES.md](REGISTRO-DE-ERRORES.md).
+
+## 1.5.1 · 27/11/2026
+
+### Correcciones
+- **[E-008]** La ISO de Windows PE no arrancaba sola: pedía pulsar una tecla, y en una máquina virtual o un equipo sin nadie delante acababa en «The boot loader failed». El ADK actual guarda los cargadores en `bootbins` y no en `fwfiles`, así que la variante sin aviso nunca se aplicaba. Ahora se aplica siempre y, si falta, el asistente se detiene con un error claro. Verificado en Hyper-V con Secure Boot (CA 2023) y sin él.
+
+### Pruebas
+- 60 de 60 pruebas automáticas sin conexión.
+- ISO de Windows PE generada con el asistente y arrancada en Hyper-V con Secure Boot y sin él: muestra el menú de Eureka_CyberKit.
 
 ## 1.5.0 · 27/11/2026
 
@@ -34,9 +43,6 @@ El detalle de cada error corregido (qué pasaba, por qué y cómo se ha solucion
 - La versión muestra si está firmada y por quién.
 - `Build\Test-Release.ps1` comprueba antes de publicar la firma, Microsoft Defender y VirusTotal (por huella).
 - `Build\New-WingetManifest.ps1` genera el manifiesto de winget.
-
-### Correcciones posteriores (27/11/2026)
-- **[E-008]** La ISO de Windows PE no arrancaba sola: pedía pulsar una tecla, y en una máquina virtual o un equipo sin nadie delante acababa en «The boot loader failed». El ADK actual guarda los cargadores en `bootbins` y no en `fwfiles`, así que la variante sin aviso nunca se aplicaba. Ahora se aplica siempre y, si falta, el asistente se detiene con un error claro. Verificado en Hyper-V con Secure Boot (CA 2023) y sin él.
 
 ### Pruebas
 - 60 pruebas automáticas sin conexión (antes 41) y 205 de 205 en línea.

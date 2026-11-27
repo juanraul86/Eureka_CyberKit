@@ -92,7 +92,7 @@
     <tr><td>Límite de la API de GitHub</td><td>60 consultas/hora sin cuenta</td><td>Variable <code>GITHUB_TOKEN</code> opcional; regla de ayuda</td></tr>
     <tr><td>Instaladores MSI simultáneos</td><td>Windows solo permite uno (1618)</td><td>Cola de instalación de una en una</td></tr>
     <tr><td>VirtualBox con VBS activo</td><td>Arranque EFI muy lento o colgado</td><td>Kali usa arranque BIOS en VirtualBox; Hyper-V como alternativa</td></tr>
-    <tr id="lim-winpe"><td>USB de Windows PE en equipos físicos</td><td>Verificado en Hyper-V con Secure Boot; falta probarlo en hardware real</td><td>Probarlo en un equipo físico antes de la 1.5.1</td></tr>
+    <tr id="lim-winpe"><td>USB de Windows PE en equipos físicos</td><td>Verificado en Hyper-V con Secure Boot; falta probarlo en hardware real</td><td>Probarlo en un equipo físico antes de la versión firmada</td></tr>
     <tr><td>Herramientas que requieren registro o servidor</td><td>No se instalan solas (KAPE, Metasploit, MISP…)</td><td>Se abre la web oficial</td></tr>
   </table>
 </section>
@@ -147,13 +147,13 @@
   <h3>Pendiente</h3>
   <ul>
     <li>Subida a GitHub autorizada el 27/11/2026.</li>
-    <li>Después: certificado de Certum, firmar y publicar la 1.5.1 firmada; probar con Smart App Control activado; proponer el paquete a winget; enviar los ejecutables a Microsoft para reputación.</li>
+    <li>Después: certificado de Certum, firmar y publicar la 1.5.2 firmada; probar con Smart App Control activado; proponer el paquete a winget; enviar los ejecutables a Microsoft para reputación.</li>
   </ul>
 </section>
 
 <section>
   <h2>8. Recomendación</h2>
-  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. Cuando llegue el certificado, publicar la 1.5.1 firmada como versión estable y proponerla a winget.</p>
+  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. La 1.5.1 corrige el arranque de Windows PE (E-008). Cuando llegue el certificado, publicar la 1.5.2 firmada como versión estable y proponerla a winget.</p>
 </section>
 
 </main>

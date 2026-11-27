@@ -1,7 +1,7 @@
 ﻿# Core.psm1 - Rutas, versión, registro de actividad y preferencias de Eureka_CyberKit.
 
 $script:Root = Split-Path $PSScriptRoot -Parent
-$script:Version = '1.5.0'
+$script:Version = '1.5.1'
 $script:LogQueue = $null
 $script:Progress = $null
 
