@@ -1,0 +1,186 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión de seguridad y valor · Eureka_CyberKit</title>
+<meta name="description" content="Revisión de ciberseguridad de Eureka_CyberKit 1.5.0, encaje con ENS, ISO 27001, NIS2, RGPD y CRA, y valoración de su aportación al día a día de un técnico frente a las alternativas disponibles.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Revisión de seguridad, cumplimiento y valor</h1>
+  <p>Eureka_CyberKit 1.5.0 · 20/11/2026 · auditoría de la propia herramienta y aportación real a un técnico</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-simulacion.html">Bitácora de pruebas</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Veredicto</h2>
+  <div class="cards">
+    <div class="card"><b>Seguridad: apta</b><span>sin hallazgos críticos ni altos; 3 medios aceptados y documentados</span></div>
+    <div class="card"><b>Cumplimiento: apto con condiciones</b><span>uso autorizado, licencias comerciales y firma de código</span></div>
+    <div class="card"><b>Aportación: alta</b><span>sobre todo en puesta en marcha, actualización y aislamiento</span></div>
+  </div>
+  <p>Revisión hecha sobre el código de la versión 1.5.0 y sobre las pruebas reales registradas en la <a href="Bitacora-simulacion.html">bitácora</a>. <b>No es una auditoría externa independiente</b>: la ha hecho el mismo equipo (con asistencia de IA) que la desarrolló, y así debe tomarse. Los criterios son los habituales de una revisión de código seguro (OWASP ASVS en lo aplicable a una aplicación de escritorio, cadena de suministro según SLSA/NIST SSDF a nivel conceptual) y las obligaciones típicas de una organización española.</p>
+  <p id="resultados-pruebas" class="tip">Resultados de las pruebas reales en Windows Sandbox: en la prueba completa del catálogo se instalaron de verdad 57 de 77 herramientas instalables, se descargaron y verificaron las 65 portables, respondieron 132 de 144 enlaces (3 protegidos contra robots) y funcionaron las 4 recetas posibles en el Sandbox. Los fallos se investigaron y corrigieron en las rondas 4 a 6: desinstalaciones automáticas <b>sin ninguna ventana</b> (10 de 10), escritura en bruto que rechaza destinos vacíos o discos que no sean USB, y Maester. Siguen pendientes Python, el agente de Wazuh y la generación de Windows PE (no se puede probar en el Sandbox). Pruebas automáticas: 41 de 41 sin conexión y 188 de 188 con fuentes en línea. Detalle en el <a href="Informe-de-pruebas.html">informe de pruebas</a>.</p>
+</section>
+
+<section>
+  <h2>1. Revisión de seguridad de la herramienta</h2>
+  <h3>1.1 Controles que funcionan</h3>
+  <table>
+    <tr><th>Área</th><th>Control</th><th>Evidencia</th></tr>
+    <tr><td>Privilegios</td><td>Se ejecuta sin administrador (<code>asInvoker</code>); solo los instaladores, WSL, Sysmon y funciones de Windows piden elevación, una a una, con UAC</td><td>Manifiesto de la app; pruebas reales de WSL y Sandbox</td></tr>
+    <tr><td>Cadena de suministro de las herramientas</td><td>Solo fuentes oficiales por https; winget valida el hash de cada instalador; SHA-256 de GitHub cuando existe; <b>firmante exigido</b> en descargas directas; descarte sin tocar la versión anterior si algo no cuadra</td><td>Pruebas «huella incorrecta» y «firmante exigido»; registro de Notepad++ «hash del instalador verificado»</td></tr>
+    <tr><td>Integridad de la propia app</td><td>El lanzador comprueba la SHA-256 de cada archivo de código antes de arrancar; manifiesto de publicación con huellas de todos los artefactos</td><td>Prueba del instalador: 0 diferencias</td></tr>
+    <tr><td>Entradas y comandos</td><td>Ids de paquetes, módulos y distribuciones validados con expresiones regulares; scripts de Kali en base64 y <code>wsl --exec</code> (sin interpretación de la shell); rutas de sistema completas y directorio de trabajo en System32</td><td><code>Test-CkCatalog</code>; incidencia 6 corregida</td></tr>
+    <tr><td>Extracción de archivos</td><td>Protección contra rutas fuera de la carpeta (zip slip); carpetas temporales en el perfil del usuario; rutas largas soportadas</td><td>Pruebas con Ghidra y HardeningKitty</td></tr>
+    <tr><td>Defensas del sistema</td><td>Nunca desactiva Microsoft Defender ni añade exclusiones; avisa de las herramientas ofensivas y exige confirmar autorización</td><td>Revisión de código: no hay llamadas a <code>Set-MpPreference</code> ni <code>Add-MpPreference</code></td></tr>
+    <tr><td>Aislamiento</td><td>Laboratorio de análisis sin red, portapapeles, micrófono ni cámara, con muestras en solo lectura; sesión desechable en Windows Sandbox</td><td>Prueba real del Sandbox</td></tr>
+    <tr><td>Secretos y privacidad</td><td>No guarda credenciales; <code>GITHUB_TOKEN</code> solo se lee del entorno; sin telemetría; la revisión del equipo es de solo lectura y su detalle no sale del equipo</td><td>Revisión de código y de registros</td></tr>
+    <tr><td>Reversibilidad</td><td>Simulación previa, sesión temporal con desinstalación al cerrar, desinstalador sin restos</td><td>Pruebas reales de sesión temporal e instalador</td></tr>
+  </table>
+
+  <h3>1.2 Hallazgos</h3>
+  <table>
+    <tr><th>#</th><th>Severidad</th><th>Hallazgo</th><th>Tratamiento</th></tr>
+    <tr><td>S-1</td><td><span class="st wa">Media</span></td><td>Los ejecutables de Eureka_CyberKit no están firmados: SmartScreen avisa, Smart App Control los bloquea y el usuario no puede verificar el editor.</td><td><b>Aceptado</b> hasta obtener certificado (SignPath Foundation, Certum Open Source o comercial). <code>Build-Exe.ps1 -CertificateThumbprint</code> ya firma; mientras, huellas en el MANIFIESTO y lanzador <code>.cmd</code>.</td></tr>
+    <tr><td>S-2</td><td><span class="st wa">Media</span></td><td>Las actualizaciones <b>críticas</b> se instalan sin confirmación: si un origen fuese comprometido, la versión maliciosa se instalaría sola.</td><td><b>Mitigado</b> (1.4.0): solo las críticas (CVE o fallo de seguridad en las notas, o KEV reciente) se instalan solas; las normales se descargan, se verifican y esperan a la decisión del usuario. winget valida hashes de su repositorio revisado, GitHub publica huellas y las descargas directas exigen firmante. Se puede desactivar con una casilla. Recomendación para empresas: desactivarla y actualizar tras validar.</td></tr>
+    <tr><td>S-3</td><td><span class="st wa">Media</span></td><td>Tres descargas no tienen huella publicada ni firma (DeepBlueCLI, John the Ripper, pestudio) y varias se toman del código fuente de GitHub (HardeningKitty, SpiderFoot, theHarvester, Sherlock).</td><td><b>Aceptado</b>: se registra su SHA-256 para auditoría y se descargan solo de su origen oficial por https. Las de Python tienen alternativa empaquetada en Kali.</td></tr>
+    <tr><td>S-4</td><td><span class="st ok">Baja</span></td><td>Los scripts se ejecutan con <code>-ExecutionPolicy Bypass</code>.</td><td>Habitual en herramientas de administración; la integridad la garantiza el lanzador. En entornos con AppLocker/WDAC se puede firmar el código y quitarlo.</td></tr>
+    <tr><td>S-5</td><td><span class="st ok">Baja</span></td><td>La sesión de Sandbox tiene red y portapapeles para que sea útil.</td><td>Documentado; el laboratorio de malware usa otra configuración sin red ni portapapeles.</td></tr>
+    <tr><td>S-6</td><td><span class="st ok">Baja</span></td><td>Los paquetes de Kali se instalan como root dentro de WSL.</td><td>Necesario para apt; WSL 2 aísla la distribución en su propia máquina virtual.</td></tr>
+    <tr><td>S-7</td><td><span class="st ok">Informativo</span></td><td>Herramientas ofensivas en el catálogo (Metasploit, NetExec, Ligolo-ng, hashcat…).</td><td>Avisos, confirmación de autorización, recomendación de laboratorio y Kali; nunca se tocan las defensas del equipo.</td></tr>
+    <tr><td>S-8</td><td><span class="st wa">Media</span></td><td><b>Privacidad de System Informer</b>: al abrirlo por primera vez ofrece enviar a Hybrid Analysis los archivos desconocidos (visto en la prueba del Sandbox). Para un analista, subir una muestra o un binario interno puede filtrar información o alertar al atacante.</td><td><b>Mitigado</b>: la ficha de System Informer avisa de que debe rechazarse; recomendación en el perfil de malware de no subir muestras a servicios públicos sin autorización.</td></tr>
+    <tr><td>S-9</td><td><span class="st wa">Media</span></td><td><b>Desinstaladores interactivos</b>: Burp Suite (install4j) y otros abrían su asistente aunque winget pidiera modo silencioso; en una sesión temporal la limpieza se quedaba esperando a que alguien pulsara «Siguiente».</td><td><b>Corregido</b> (1.4.0): desinstalación según el tipo de instalador leído del registro (QuietUninstallString, MSI, Inno, install4j, Burn, NSIS) con límite de tiempo. La ronda 4 del Sandbox detectó una excepción, Firefox (su <code>helper.exe</code> no se reconocía y winget lo lanzaba con asistente); corregido y, además, en las desinstalaciones automáticas un vigilante cierra cualquier asistente y nada se desinstala sin modo silencioso: solo el botón Desinstalar, pulsado por el usuario, puede abrir uno.</td></tr>
+    <tr><td>S-10</td><td><span class="st wa">Media</span></td><td><b>Asistentes de USB de arranque</b>: borran un disco completo; un error de selección destruiría datos.</td><td><b>Mitigado</b>: solo se ofrecen discos en bus USB que no sean de arranque ni de sistema; hay que escribir el número y la palabra BORRAR; se vuelve a comprobar bus, tamaño y que no sea de sistema justo antes de borrar; la interfaz nunca formatea, solo abre el asistente en una consola de administrador.</td></tr>
+    <tr><td>S-11</td><td><span class="st ok">Baja</span></td><td><b>Consultas de vulnerabilidades</b>: el análisis envía a NVD (NIST) el producto y la versión de cada herramienta instalada, lo que revela parte del inventario del equipo a un tercero.</td><td><b>Aceptado</b>: solo se envían CPE y versión (sin nombre de equipo, usuario ni IP más allá de la propia conexión), el análisis es manual y avisa antes de empezar; las respuestas se guardan en caché local.</td></tr>
+    <tr><td>S-12</td><td><span class="st ok">Baja</span></td><td><b>Imagen de Kali</b> descargada de un espejo: un espejo comprometido podría servir una ISO alterada.</td><td><b>Mitigado</b>: firma GPG de <code>SHA256SUMS</code> con la clave oficial (huella fijada en el código) y SHA-256 de la ISO frente al fichero firmado; la escritura se verifica leyendo de vuelta. Sin GnuPG en el equipo se avisa y queda solo la huella por https.</td></tr>
+  </table>
+  <p>Hallazgos corregidos durante las pruebas (detalle en la bitácora): carpeta del laboratorio, detección de paquetes de Kali con <code>${Package}</code> vaciado por la shell, paquete <code>zeek</code> roto, mensajes de simulación, segundo Sandbox, exigencia de firmante añadida en esta revisión; en la 1.4.0, códigos de error negativos de winget que lanzaban una excepción y descripciones de NVD con caracteres rotos.</p>
+</section>
+
+<section>
+  <h2>2. Cumplimiento</h2>
+  <table>
+    <tr><th>Marco</th><th>Qué aporta Eureka_CyberKit</th><th>Condiciones para cumplir</th></tr>
+    <tr><td><b>Código Penal (arts. 197 bis, 197 ter, 264)</b></td><td>Avisos de uso responsable, marca ⚠ y confirmación de autorización en herramientas ofensivas</td><td>Usar las ofensivas solo con autorización escrita y alcance definido</td></tr>
+    <tr><td><b>RGPD / LOPDGDD</b></td><td>No trata datos personales ni envía telemetría; el perfil OSINT recuerda la base legal y el cuaderno incluye notas legales por hallazgo</td><td>Las investigaciones OSINT con datos personales necesitan base legitimadora, minimización y registro de actividades</td></tr>
+    <tr><td><b>ENS (RD 311/2022)</b></td><td>Facilita medidas de protección y explotación: bastionado (LGPO, Policy Analyzer, HardeningKitty), registro de actividad (Sysmon), detección (Hayabusa, Chainsaw, YARA), gestión de vulnerabilidades (Nessus, Trivy) e inventario (Syft)</td><td>La herramienta no certifica nada: las evidencias deben integrarse en el sistema de gestión y en la declaración de aplicabilidad</td></tr>
+    <tr><td><b>ISO/IEC 27001:2022 (Anexo A)</b></td><td>Apoya controles como 8.7 (protección contra malware), 8.8 (vulnerabilidades técnicas), 8.9 (configuración), 8.15 (registro), 8.16 (monitorización) y 5.9 (inventario)</td><td>Igual que con ENS: aporta herramientas y evidencias, no procesos</td></tr>
+    <tr><td><b>NIS2 / DORA</b></td><td>Inventario de software (SBOM), escaneo de vulnerabilidades, detección y respuesta a incidentes</td><td>Procedimientos de notificación de incidentes y gestión del riesgo de terceros fuera del alcance de la herramienta</td></tr>
+    <tr><td><b>Licencias de software</b></td><td>Cada ficha indica la licencia; Eureka_CyberKit no redistribuye ninguna herramienta (las descarga del origen en el equipo del usuario)</td><td>Revisar las de uso comercial restringido: Docker Desktop (&gt;250 empleados), IDA Free y pestudio (no comercial), PingCastle (auditorías a terceros), KAPE, Maltego, Nessus Essentials (16 IP)</td></tr>
+    <tr><td><b>Cyber Resilience Act (UE)</b></td><td>Publicación con manifiesto y huellas; pruebas automáticas; bitácora</td><td>Si se distribuyera comercialmente: firma de código, SBOM propio, política de vulnerabilidades (SECURITY.md) y soporte de actualizaciones</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Aportación al día a día de un técnico</h2>
+  <h3>3.1 Frente a las alternativas que se encuentran en internet</h3>
+  <table>
+    <tr><th>Alternativa</th><th>Qué hace bien</th><th>Qué añade Eureka_CyberKit</th></tr>
+    <tr><td>FLARE-VM / Commando VM (Mandiant, scripts para una máquina virtual con paquetes de Chocolatey)</td><td>Entorno muy completo de análisis de malware o pentesting, mantenido por Mandiant</td><td>No exige montar una VM dedicada ni desactivar Defender; seis perfiles en una herramienta; portable para USB; Kali integrado; sesión temporal; puede abrir su propio entorno desechable</td></tr>
+    <tr><td>Kali Linux / REMnux</td><td>La referencia para herramientas de Linux</td><td>Las integra dentro de Windows con WSL y paquetes por perfil, junto a las herramientas de Windows, sin máquina virtual aparte</td></tr>
+    <tr><td>winget, UniGetUI, Ninite, winstall</td><td>Instalan y actualizan programas en bloque</td><td>Catálogo de seguridad curado por perfil, descargas portables verificadas, herramientas que no están en winget (GitHub), configuraciones automáticas, avisos legales, cuenta atrás de actualizaciones</td></tr>
+    <tr><td>Listas «awesome» y blogs de herramientas</td><td>Descubrimiento de herramientas</td><td>Pasa de la lista a la herramienta instalada, verificada y actualizada en un clic</td></tr>
+  </table>
+  <p class="mu">Fuentes consultadas: repositorios y artículos de Mandiant sobre FLARE-VM y Commando VM (Google Cloud blog, GitHub), fichas de UniGetUI, Ninite y winstall en AlternativeTo, y resúmenes del SANS SOC Survey 2025, que señala la falta de personal y la proliferación de herramientas como problemas habituales de los SOC.</p>
+
+  <h3>3.2 Tiempo ahorrado en tareas reales (medido en las pruebas)</h3>
+  <table>
+    <tr><th>Tarea habitual</th><th>A mano (estimación)</th><th>Con Eureka_CyberKit (medido)</th></tr>
+    <tr><td>Montar WSL + Kali + herramientas OSINT funcionando</td><td>30-60 min (activar WSL, instalar distro, buscar paquetes, resolver dependencias)</td><td>33 s + 24 s + 176 s, sin escribir comandos</td></tr>
+    <tr><td>USB de respuesta con Sysinternals, Hayabusa, Chainsaw, YARA, CyberChef…</td><td>20-40 min (buscar cada release, descargar, comprobar, descomprimir)</td><td>Minutos, con versión, huella y firma de cada una anotadas e índice HTML</td></tr>
+    <tr><td>Sysmon con una configuración decente</td><td>10-20 min</td><td>Un clic (requiere administrador)</td></tr>
+    <tr><td>Abrir un archivo sospechoso de forma aislada</td><td>Preparar una VM o escribir un .wsb a mano</td><td>Acceso directo «Laboratorio de análisis (aislado)»</td></tr>
+    <tr><td>Probar una herramienta y dejar el equipo como estaba</td><td>Instalar y acordarse de desinstalar</td><td>Sesión temporal: instalación y limpieza reales verificadas (5 s para quitar dos herramientas)</td></tr>
+    <tr><td>Mantener 20-40 herramientas al día</td><td>Revisar cada web o usar varios gestores</td><td>Automático al abrir, con cuenta atrás y sin bloquear lo que no se actualiza</td></tr>
+  </table>
+  <p class="mu">Las estimaciones «a mano» son orientativas, basadas en la experiencia habitual de preparar estos entornos; los tiempos con Eureka_CyberKit son los medidos en la bitácora.</p>
+
+  <h3>3.3 Valoración por perfil</h3>
+  <table>
+    <tr><th>Perfil</th><th>Aportación</th><th>Por qué</th></tr>
+    <tr><td>Blue Team / SOC</td><td><span class="st ok">Alta</span></td><td>Sysmon configurado, triaje de eventos y kit de respuesta portable verificado: lo que se usa cada semana</td></tr>
+    <tr><td>Red Team</td><td><span class="st ok">Alta</span></td><td>El entorno combinado Windows + Kali listo en minutos es el mayor ahorro; limitado en Windows por Defender (esperado)</td></tr>
+    <tr><td>Malware y RE</td><td><span class="st ok">Alta</span></td><td>Laboratorio aislado inmediato y herramientas de triaje; para análisis largos FLARE-VM sigue siendo más completo</td></tr>
+    <tr><td>GRC</td><td><span class="st wa">Media-alta</span></td><td>Reúne bastionado, AD, Microsoft 365 e inventario; las evidencias formales dependen de procesos externos</td></tr>
+    <tr><td>OSINT</td><td><span class="st ok">Alta</span></td><td>Separación de identidad, documentación de evidencias y herramientas de Python sin pelearse con dependencias</td></tr>
+    <tr><td>Hogar</td><td><span class="st ok">Alta</span></td><td>La revisión de seguridad traduce el estado del equipo a acciones concretas sin conocimientos previos</td></tr>
+  </table>
+
+  <h3>3.4 Limitaciones honestas</h3>
+  <ul>
+    <li>No sustituye a un SIEM, un EDR ni a procesos de gestión: es un acelerador del puesto de trabajo del técnico.</li>
+    <li>Sin firma de código, la primera impresión en un equipo corporativo es un aviso de seguridad.</li>
+    <li>Solo Windows; los paquetes de Kali dependen de que el repositorio de Kali no rompa dependencias (detectado y vigilado en las pruebas).</li>
+    <li>Herramientas que exigen registro (KAPE, CIS-CAT, Metasploit) siguen requiriendo pasos manuales.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. Recomendaciones</h2>
+  <ol>
+    <li><b>Firmar los ejecutables</b> antes de distribuir a terceros (resuelve S-1).</li>
+    <li>En empresas, <b>desactivar la actualización automática</b> y validar versiones antes de desplegarlas (S-2).</li>
+    <li>Publicar <code>SECURITY.md</code> y un SBOM propio si se distribuye públicamente (CRA).</li>
+    <li>Repetir <code>Run-Tests.ps1 -Online -Winget</code> antes de cada versión: detecta assets renombrados, paquetes retirados y dependencias rotas de Kali.</li>
+  </ol>
+</section>
+
+<section id="revision-15">
+  <h2>5. Nueva revisión: versión 1.5.0 (27/11/2026)</h2>
+  <p>Revisión del código nuevo de la 1.5.0: tareas en paralelo, verificador de errores, verificador de descargas, máquinas virtuales y perfiles de sesión. Como la anterior, la ha hecho el mismo equipo que lo desarrolla (con asistencia de IA); no es una auditoría externa.</p>
+  <div class="cards">
+    <div class="card"><b>Seguridad: apta</b><span>sin hallazgos críticos ni altos abiertos; 2 endurecimientos aplicados durante la revisión</span></div>
+    <div class="card"><b>Cumplimiento: apto con condiciones</b><span>autorización para Kali, términos de VirusTotal y de cada IA a la que se pregunte</span></div>
+    <div class="card"><b>Optimización: mejorada</b><span>tareas en paralelo, detección ~35 % más rápida, sin bloqueos de la ventana</span></div>
+  </div>
+  <h3>5.1 Seguridad</h3>
+  <table>
+    <tr><th>Punto revisado</th><th>Resultado</th></tr>
+    <tr><td>Órdenes peligrosas (Invoke-Expression, código codificado, cambios en Defender o exclusiones, contraseñas en texto)</td><td><span class="st ok">Ninguna</span> en todo el código</td></tr>
+    <tr><td>Máquinas virtuales: tocar máquinas ajenas</td><td><span class="st ok">Protegido</span> solo actúa sobre nombres «Eureka-…» registrados por la app. <b>Endurecido en la revisión:</b> si <code>maquinas.json</code> se manipula para apuntar a otra carpeta, se rechaza (prueba automática)</td></tr>
+    <tr><td>Imagen de Kali</td><td><span class="st ok">Verificada</span> firma GPG del índice con la huella de la clave oficial y SHA-256 del archivo; sin GnuPG se avisa y se usa solo la huella publicada por HTTPS</td></tr>
+    <tr><td>Contraseña por defecto kali/kali</td><td><span class="st ok">Mitigado</span> la máquina nace sin red y solo se conecta cuando el usuario confirma el cambio; con red, VirtualBox y Hyper-V usan NAT (no accesible desde la red local)</td></tr>
+    <tr><td>Carpeta Resultados escrita desde la máquina</td><td><span class="st wa">Aceptado</span> lo que deja la máquina se trata como no fiable: Eureka_CyberKit solo calcula su huella y lo anota, nunca lo ejecuta. Evidencias es de solo lectura dentro de la máquina</td></tr>
+    <tr><td>Verificador de descargas</td><td><span class="st ok">Correcto</span> Defender analiza con su configuración (no se desactiva nada ni se excluye); a VirusTotal solo se envía la huella y solo con clave propia; el archivo nunca sale del equipo</td></tr>
+    <tr><td>Informe para la IA</td><td><span class="st ok">Correcto</span> lo inicia el usuario, oculta por defecto equipo, usuario y carpeta del perfil (prueba automática), solo se copia al portapapeles y se abre una web fija de la lista</td></tr>
+    <tr><td>Tareas en paralelo</td><td><span class="st ok">Correcto</span> nunca dos instaladores a la vez (cola); el registro temporal usa un mutex; el archivo de registro reintenta si está ocupado. La red de seguridad registra los errores inesperados sin ocultarlos</td></tr>
+    <tr><td>Huellas SHA-256</td><td><span class="st ok">Corregido</span> se calculan con .NET (E-001): las descargas desde la interfaz fallaban</td></tr>
+  </table>
+  <h3>5.2 Cumplimiento</h3>
+  <ul>
+    <li><b>Kali Linux y herramientas ofensivas:</b> aviso ⚠ y confirmación de autorización antes de crear la máquina, como con el resto de herramientas ofensivas. La imagen la descarga cada usuario desde Kali: Eureka_CyberKit no la redistribuye.</li>
+    <li><b>VirusTotal:</b> la API pública es para uso personal y no comercial. Para uso profesional hace falta una licencia de VirusTotal; la clave la pone el usuario (<code>VT_API_KEY</code>).</li>
+    <li><b>IA:</b> el informe se pega en el servicio que elija el usuario, bajo los términos de ese servicio. Por defecto no lleva datos personales.</li>
+    <li><b>Protección de datos:</b> no se envía nada a ningún servicio sin una acción del usuario. Las huellas no son datos personales.</li>
+  </ul>
+  <h3>5.3 Optimización (medido en el equipo de desarrollo)</h3>
+  <table>
+    <tr><th>Medida</th><th>Antes</th><th>Después</th></tr>
+    <tr><td>Ventana visible al abrir</td><td colspan="2">1,6–1,9 s (sin cambios; ya era rápida)</td></tr>
+    <tr><td>Compilar <code>Rows.cs</code></td><td colspan="2">0,1–0,3 s: no compensa guardarlo compilado (idea descartada tras medir)</td></tr>
+    <tr><td>Detectar lo instalado (en caliente)</td><td>~3,5 s</td><td>~2,2 s (winget en paralelo con WSL y recetas)</td></tr>
+    <tr><td>Columna de estado al abrir</td><td>vacía hasta terminar la detección</td><td>al instante, con el último estado conocido</td></tr>
+    <tr><td>Abrir la vista de máquinas</td><td>1,5 s de bloqueo cada vez</td><td>una vez por sesión (endurecido en la revisión)</td></tr>
+    <tr><td>Lanzar una tarea con otra en marcha</td><td>esperar a que termine</td><td>en paralelo, o en cola automática si es un instalador</td></tr>
+    <tr><td>Segunda máquina Kali</td><td>—</td><td>sin volver a descargar 3,6 GB (caché verificada)</td></tr>
+  </table>
+  <p>Ya estaban optimizados antes de esta revisión: una sola consulta <code>winget upgrade</code> para las actualizaciones, caché de 24 h de NVD por versión y de 6 h de GitHub. Quedan como ideas para más adelante:</p>
+  <ul>
+    <li>descargas del kit en paralelo dentro de una misma tarea;</li>
+    <li>vigilante de ventanas por eventos en vez de sondeo;</li>
+    <li>guardar en caché la preparación de winget del Sandbox.</li>
+  </ul>
+  <h3>5.4 Pendiente de esta revisión</h3>
+  <ul>
+    <li><b>Hyper-V</b>: Kali verificado (arranca y completa el ciclo). La ISO de Windows PE no arranca en Hyper-V ni con Secure Boot ni sin él: el USB de Windows PE se publica como experimental hasta resolverlo (E-008).</li>
+    <li><b>Pruebas en línea:</b> 205 de 205 tras reiniciarse el límite de consultas de GitHub. La prueba de EPSS se ha corregido: la puntuación de un CVE cambia con el tiempo.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

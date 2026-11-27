@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio USB de arranque · Eureka_CyberKit</title>
+<meta name="description" content="Estudio de pros y contras, espacio y compatibilidad para una tercera versión de Eureka_CyberKit que arranca desde USB sin usar el sistema operativo del equipo: Windows PE, Kali Live y multiarranque.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Estudio: versión de arranque desde USB</h1>
+  <p>Eureka_CyberKit · 20/11/2026 · para decidir antes de construir</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Revision-seguridad-y-valor.html">Revisión</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Resumen y recomendación</h2>
+  <div class="cards">
+    <div class="card"><b>Recomendada: Windows PE</b><span>arranca con Secure Boot activado, no dispara la recuperación de BitLocker y usa las herramientas de Windows que ya tenemos</span></div>
+    <div class="card"><b>Complementaria: Kali Live</b><span>modo forense nativo y todo el arsenal de Linux, en un USB aparte</span></div>
+    <div class="card"><b>USB recomendado: 64 GB</b><span>USB 3.2 o, mejor, SSD externo; 128 GB si se quieren las dos en el mismo</span></div>
+  </div>
+  <p>La interfaz actual necesita un Windows completo en marcha, así que en el USB de arranque Eureka_CyberKit funcionaría en modo consola (menú de texto) más el <code>INDICE.html</code> del kit. La tercera versión no sustituye a la instalable ni a la portable: cubre el caso de un equipo que no se debe (o no se puede) arrancar con su propio sistema.</p>
+</section>
+
+<section>
+  <h2>1. Opciones estudiadas</h2>
+  <table>
+    <tr><th>Opción</th><th>Qué es</th></tr>
+    <tr><td><b>A · Windows PE</b></td><td>El «mini Windows» de Microsoft para despliegue, recuperación y diagnóstico. Se construye con el Windows ADK y su complemento Windows PE (gratuitos) añadiendo PowerShell y .NET. Ejecuta las herramientas de Windows del kit sobre el disco del equipo apagado.</td></tr>
+    <tr><td><b>B · Kali Live</b></td><td>La imagen oficial de Kali que arranca desde USB, con almacenamiento persistente opcional y un modo de arranque <b>forense</b> que no monta los discos internos ni usa su intercambio.</td></tr>
+    <tr><td><b>C · Las dos con multiarranque (Ventoy)</b></td><td>Un solo USB con varias imágenes y el resto del espacio como unidad normal para el kit y las evidencias.</td></tr>
+    <tr><td><b>D · Las dos en USB separados</b></td><td>Un USB con Windows PE y otro con Kali Live.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. Espacio necesario</h2>
+  <h3>2.1 Datos medidos en nuestras pruebas</h3>
+  <table>
+    <tr><th>Elemento</th><th>Tamaño</th><th>Origen del dato</th></tr>
+    <tr><td>Eureka_CyberKit portable</td><td>0,1 MB</td><td>Compilación 1.3.0</td></tr>
+    <tr><td>Kit portable completo (59 herramientas)</td><td><b>2,8 GB</b> descargado · ≈4-4,5 GB extraído</td><td>Prueba completa en Sandbox; Ghidra pasa de 543 MB a 866 MB al extraerlo (×1,6)</td></tr>
+    <tr><td>Kit por perfil (descarga)</td><td>Red Team 267 MB · OSINT 352 MB · Hogar 433 MB · GRC 744 MB · Blue Team 906 MB · Malware 1,2 GB</td><td>Prueba completa en Sandbox</td></tr>
+    <tr><td>Mayores del kit</td><td>Ghidra 543 MB · Sysinternals 357 MB · Safety Scanner 224 MB · ShareX 200 MB · Cutter 134 MB · PingCastle 120 MB</td><td>Prueba completa en Sandbox</td></tr>
+    <tr><td>Kali con los 5 paquetes de Eureka_CyberKit</td><td><b>19 GB</b> en disco</td><td>Instalación real en WSL</td></tr>
+  </table>
+  <h3>2.2 Datos de fuentes externas (aproximados)</h3>
+  <table>
+    <tr><th>Elemento</th><th>Tamaño</th><th>Nota</th></tr>
+    <tr><td>Imagen Kali Live (amd64)</td><td>≈4,7-5,2 GB</td><td>Listado de un espejo oficial de 2025; la versión actual puede ser algo mayor</td></tr>
+    <tr><td>Persistencia de Kali</td><td>8-20 GB recomendados</td><td>Guías de terceros; Kali no da una cifra oficial. Los paquetes extra se instalan aquí</td></tr>
+    <tr><td>Windows PE con PowerShell y .NET</td><td>≈0,5-1 GB (estimación)</td><td>No medido: el ADK no está instalado en el equipo de pruebas. Se confirmará al construirlo</td></tr>
+    <tr><td>Windows ADK + complemento Windows PE (en el equipo que construye)</td><td>Varios GB (estimación)</td><td>Solo en el equipo que prepara el USB, no en el USB</td></tr>
+  </table>
+  <h3>2.3 Espacio para evidencias (lo que más se olvida)</h3>
+  <p>Un USB de respuesta a incidentes necesita sitio para lo que se recoge: un volcado de memoria ocupa tanto como la RAM del equipo (16-64 GB es habitual) y una recogida de artefactos (registros, MFT, Prefetch…) suele ocupar 1-10 GB. Lo recomendable es un segundo dispositivo o una partición grande dedicada.</p>
+  <h3>2.4 Tamaño de USB recomendado</h3>
+  <table>
+    <tr><th>Configuración</th><th>Mínimo</th><th>Recomendado</th></tr>
+    <tr><td>A · Windows PE + kit completo</td><td>16 GB</td><td><b>64 GB</b> (deja ≈55 GB para evidencias)</td></tr>
+    <tr><td>B · Kali Live + persistencia con los paquetes</td><td>32 GB</td><td><b>64 GB</b></td></tr>
+    <tr><td>C · Las dos en el mismo USB</td><td>64 GB</td><td><b>128 GB</b></td></tr>
+    <tr><td>D · USB separados</td><td>16 GB + 32 GB</td><td>64 GB + 64 GB</td></tr>
+  </table>
+  <p class="tip">Velocidad: Kali Live con persistencia en un USB lento es muy pesado de usar. Para cualquier opción, mejor USB 3.2 de gama alta o SSD externo por USB-C.</p>
+</section>
+
+<section>
+  <h2>3. Pros y contras</h2>
+  <table>
+    <tr><th>Criterio</th><th>A · Windows PE</th><th>B · Kali Live</th><th>C · Ventoy (las dos)</th></tr>
+    <tr><td>Secure Boot</td><td><span class="st ok">Sí</span>, firmado por Microsoft. Desde la transición al certificado «Windows UEFI CA 2023» hay que construirlo con un ADK reciente; equipos antiguos sin ese certificado necesitan la variante con el gestor de arranque de 2011</td><td><span class="st wa">A menudo hay que desactivarlo</span>: las fuentes indican que el núcleo de Kali no está firmado y la vía con shim da problemas</td><td><span class="st wa">Requiere registrar una clave (MOK) en cada equipo</span>; la misma clave para todas las instalaciones de Ventoy permite arrancar cualquier binario</td></tr>
+    <tr><td>BitLocker</td><td><span class="st ok">No altera nada</span>; puede desbloquear volúmenes con la clave de recuperación</td><td><span class="st ko">Desactivar Secure Boot suele provocar la petición de la clave de recuperación de BitLocker</span> en el siguiente arranque de Windows</td><td>Registrar la clave MOK modifica la NVRAM del equipo: no conviene en un equipo bajo investigación</td></tr>
+    <tr><td>Forense (no tocar el disco)</td><td><span class="st wa">Monta los discos por defecto</span>; se evita con la directiva SAN «OfflineAll» en el arranque (lo haría Eureka_CyberKit)</td><td><span class="st ok">Modo forense nativo</span>: no monta discos ni usa su intercambio</td><td>Según la imagen elegida</td></tr>
+    <tr><td>Herramientas</td><td>Las de Windows del kit: Sysinternals, Hayabusa, Chainsaw, YARA, Velociraptor, KAPE, Eric Zimmerman…</td><td>Todo Kali: Sleuth Kit, Volatility, Metasploit, Ghidra, OSINT… más el kit de Windows como archivos</td><td>Las dos</td></tr>
+    <tr><td>Interfaz</td><td>Consola y menú de Eureka_CyberKit (sin escritorio completo)</td><td>Escritorio gráfico completo</td><td>Según la imagen</td></tr>
+    <tr><td>Controladores</td><td>Muy buenos en hardware Windows; RAID/Intel RST o NVMe raros pueden requerir añadir el controlador</td><td>Amplios; algunos portátiles nuevos dan problemas de Wi-Fi o gráficos</td><td>Igual</td></tr>
+    <tr><td>Licencia</td><td><span class="st wa">No se puede distribuir la imagen hecha</span>: cada usuario la construye en su equipo con el ADK (lo automatizaría Eureka_CyberKit)</td><td><span class="st ok">Libre</span>: imagen oficial descargable y verificable (SHA-256 y GPG)</td><td>Ventoy es libre; se mantienen las condiciones de cada imagen</td></tr>
+    <tr><td>Preparación</td><td>Instalar ADK y complemento (varios GB, administrador), construir ≈10-20 min</td><td>Descargar ≈5 GB y escribir el USB; persistencia aparte</td><td>Instalar Ventoy y copiar las imágenes</td></tr>
+    <tr><td>Mantenimiento</td><td>Reconstruir al cambiar el ADK o los certificados de arranque; el kit se actualiza como siempre</td><td>Rolling: <code>apt</code> en la persistencia; nueva imagen cada trimestre</td><td>Actualizar Ventoy (cambia su clave de Secure Boot entre versiones) y las imágenes</td></tr>
+    <tr><td>Riesgo al crearlo</td><td colspan="3"><span class="st ko">Se borra todo el contenido del USB</span> en las tres opciones; Eureka_CyberKit pediría doble confirmación mostrando nombre y tamaño de la unidad, y nunca ofrecería discos internos</td></tr>
+    <tr><td>Esfuerzo de desarrollo</td><td>Medio-alto</td><td>Medio</td><td>Medio (pero más soporte por la clave MOK)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Recomendación razonada</h2>
+  <ol>
+    <li><b>Windows PE como versión principal de arranque.</b> En equipos corporativos con Secure Boot y BitLocker es la única que arranca sin tocar la configuración de seguridad ni pedir la clave de recuperación. Encaja con el resto de Eureka_CyberKit (herramientas de Windows, PowerShell) y ocupa poco, así que deja casi todo el USB para evidencias.</li>
+    <li><b>Kali Live como complemento, en un USB aparte</b>, para análisis con herramientas de Linux, laboratorio y equipos donde se pueda desactivar Secure Boot. Su modo forense es una ventaja clara.</li>
+    <li><b>No usar Ventoy en equipos bajo investigación</b>: registrar su clave altera la NVRAM del equipo y abre el arranque a cualquier binario firmado con ella. Puede tener sentido solo como USB de laboratorio.</li>
+    <li><b>Hardware</b>: 64 GB USB 3.2 o SSD externo para Windows PE con el kit y espacio de evidencias; otro de 64 GB para Kali.</li>
+  </ol>
+  <p>Orden propuesto: primero Windows PE (Eureka_CyberKit construiría el USB con el ADK del usuario, añadiría el kit y un menú de consola, y dejaría los discos internos sin montar), después el asistente de Kali Live (descarga verificada, escritura del USB y persistencia).</p>
+</section>
+
+<section>
+  <h2>Fuentes</h2>
+  <ul>
+    <li>Kali: <a href="https://www.kali.org/docs/usb/live-usb-install-with-windows/">USB de arranque en Windows</a>, <a href="https://www.kali.org/docs/usb/usb-persistence/">persistencia</a>, <a href="https://ftp.nluug.nl/os/Linux/distr/kali-images/kali-weekly">tamaños de imágenes en un espejo</a>, <a href="https://dev.to/tim_00/kali-linux-live-usb-with-persistence-complete-guide-22bp">guía de persistencia</a>, <a href="https://github.com/TheCjw/kali-with-secure-boot">Kali y Secure Boot</a>.</li>
+    <li>Microsoft: <a href="https://support.microsoft.com/help/5053484">medios de arranque con el gestor PCA2023</a>, <a href="https://support.microsoft.com/help/5062710">caducidad de certificados de Secure Boot</a>, <a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/winpe-adding-powershell-support-to-windows-pe">PowerShell en Windows PE</a>, <a href="https://learn.microsoft.com/windows-hardware/manufacture/desktop/winpe-add-packages--optional-components-reference">componentes opcionales de Windows PE</a>, <a href="https://learn.microsoft.com/windows-hardware/get-started/adk-install">instalación del ADK</a>.</li>
+    <li>Ventoy: <a href="https://github.com/ventoy/Ventoy/releases">versiones</a> y <a href="https://github.com/ventoy/Ventoy/issues/2784">consideración de seguridad de su clave MOK</a>.</li>
+    <li>Licencia de Windows PE: las fuentes encontradas son foros y no son concluyentes; por prudencia se asume que la imagen no se redistribuye y cada usuario la construye.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

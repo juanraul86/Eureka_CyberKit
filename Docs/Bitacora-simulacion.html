@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora de pruebas y simulación · Eureka_CyberKit</title>
+<meta name="description" content="Bitácora de pruebas de Eureka_CyberKit: simulación de uso de los seis perfiles (1.1.0 y 1.2.0) y pruebas reales en Windows Sandbox de la sesión temporal.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Bitácora de pruebas y simulación de uso</h1>
+  <p>Eureka_CyberKit 1.1.0 a 1.4.0 · 20 y 21/11/2026 · seis perfiles, sesión temporal, Windows Sandbox, WSL, Kali y USB de arranque</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Documentacion-tecnica.html">Documentación técnica</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Ronda 7 y pruebas en el equipo · versión 1.5.0 (27/11/2026, 13:05 – 14:10)</h2>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td>Sandbox: agente de Wazuh solo, con el registro del instalador copiado</td><td><span class="st ok">Causa</span> error 2738 «Could not access VBScript runtime» en la acción CheckSvcRunning → comprobación de VBScript antes de instalar</td></tr>
+    <tr><td>Sandbox: Python 3.13 sin el lanzador <code>py</code></td><td><span class="st ok">OK</span> 14 min 26 s; se anota como temporal antes de instalar</td></tr>
+    <tr><td>Sandbox: limpieza automática</td><td><span class="st ok">OK</span> 30 s, ninguna ventana, registro limpio</td></tr>
+    <tr><td>Equipo (elevado, con permiso): Hyper-V activado sin reiniciar</td><td><span class="st ok">OK</span> pendiente del reinicio</td></tr>
+    <tr><td>Equipo: ADK, ISO de Windows PE y su contenido</td><td><span class="st ok">OK</span> CA 2023, 7 componentes, menú, SanPolicy 3</td></tr>
+    <tr><td>Equipo: USB de Windows PE y escritura de Kali sobre discos virtuales creados y borrados por la prueba</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Equipo: máquina Kali en VirtualBox (módulo, app y dos ciclos con caché)</td><td><span class="st ok">OK</span> inicio de sesión de Kali en ~36 s; todo borrado al terminar</td></tr>
+    <tr><td>Interfaz: tareas en paralelo</td><td><span class="st ok">OK</span> tras corregir E-001 (Get-FileHash en los hilos de la interfaz)</td></tr>
+    <tr><td>Interfaz: «ⓘ Por qué ha fallado», «Verificar descarga», «Máquinas virtuales»</td><td><span class="st ok">OK</span> tras corregir un color inexistente en la ventana del error y el desplegable de la IA</td></tr>
+  </table>
+</section>
+<section>
+  <h2>Ronda 6 · repeticiones (21/11/2026, 13:05 – 13:24)</h2>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td>Maester (antes fallaba por el Pester 3.4 de Windows)</td><td><span class="st ok">OK</span> módulo 2.3.0 instalado en 66 s</td></tr>
+    <tr><td>Python 3.13 por usuario y sin suite de pruebas</td><td><span class="st ko">TIEMPO</span> más de 12 min; deja sus componentes instalados y, al cortarse, la sesión temporal no lo había anotado</td></tr>
+    <tr><td>Agente de Wazuh</td><td><span class="st ko">ERROR</span> 0x8A150049 tras esperar a otra instalación en curso (la de Python seguía activa)</td></tr>
+    <tr><td>Limpieza automática, ventanas y temporales</td><td><span class="st ok">OK</span> en 15 s, sin ventanas</td></tr>
+    <tr><td>Salvaguardas de la escritura en bruto</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>ADK y Windows PE</td><td><span class="st ko">CIERRE</span> el Sandbox se cierra cuando DISM desmonta <code>boot.wim</code> (igual que en la ronda 5): se probará en Hyper-V</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Ronda 5 · desinstalaciones sin ventanas y salvaguardas (21/11/2026, 00:13 – 00:34)</h2>
+  <p>Windows Sandbox con la versión 1.5.0 corregida tras la ronda 4. Se repitieron las herramientas cuyo desinstalador abre un asistente (Burp, Tor Browser, Firefox…) para comprobar que la limpieza automática no muestra ninguna ventana.</p>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td>Instalación temporal real de Firefox, Burp Suite, Tor Browser, Obsidian, ImHex, PuTTY, Notepad++, 7-Zip, KeePassXC y Wireshark</td><td><span class="st ok">OK</span> 10 de 10 (de 21 s a 6 min 24 s)</td></tr>
+    <tr><td>Limpieza automática de la sesión temporal</td><td><span class="st ok">OK</span> en 60 s (en la ronda 4 tardó 9 min 51 s)</td></tr>
+    <tr><td>Ventanas abiertas durante las desinstalaciones (vigiladas cada 5 s con captura)</td><td><span class="st ok">OK</span> ninguna</td></tr>
+    <tr><td>Temporales sin quitar y restos en «Programas y características»</td><td><span class="st ok">OK</span> ninguno</td></tr>
+    <tr><td>Escritura en bruto con destino nulo, vacío o disco inexistente</td><td><span class="st ok">OK</span> los tres rechazados sin abrir nada</td></tr>
+    <tr><td>Windows PE y escritura de Kali sobre disco virtual</td><td><span class="st wa">No llegó</span> el Sandbox se cerró durante la instalación del ADK; se repite en la ronda 6</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Ronda 4 · repetición de fallos y USB (20/11/2026, 20:10 – 21:20)</h2>
+  <p>Repetición en Windows Sandbox de las 23 herramientas que fallaron o no se probaron en la prueba completa del catálogo, más los asistentes USB.</p>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td>Instalaciones temporales reales</td><td><span class="st ok">OK</span> 17 de 23 (Firefox, Obsidian, ImHex, KeePassXC, Process Explorer, PuTTY, Suricata, Sysinternals, Velociraptor, VeraCrypt, Wireshark, ZAP con Java 21, ILSpy, Burp, Tor Browser, Atomic Red Team, Zero Trust Assessment)</td></tr>
+    <tr><td>HxD e IDA Free</td><td><span class="st ko">ERROR</span> el código negativo de winget provocaba una excepción · <b>corregido</b> (mensaje claro del fallo del fabricante)</td></tr>
+    <tr><td>Maester</td><td><span class="st ko">ERROR</span> conflicto con el Pester 3.4 de Windows · <b>corregido</b> (el reintento con <code>-SkipPublisherCheck</code> no llegaba a ejecutarse)</td></tr>
+    <tr><td>Maltego</td><td><span class="st wa">Externo</span> el enlace del paquete de winget da HTTP 404 (problema del manifiesto, no de la app)</td></tr>
+    <tr><td>Agente de Wazuh</td><td><span class="st ko">ERROR</span> el MSI falla dentro del Sandbox; se investiga en la ronda 6</td></tr>
+    <tr><td>Python</td><td><span class="st ko">TIEMPO</span> más de 12 min · <b>corregido</b>: instalación por usuario y sin la suite de pruebas</td></tr>
+    <tr><td>Limpieza automática</td><td><span class="st wa">REVISAR</span> se vio el asistente de desinstalación de Firefox · <b>corregido</b> con el desinstalador silencioso <code>helper.exe</code> y el vigilante de ventanas</td></tr>
+    <tr><td>Escritura en bruto</td><td><span class="st ko">GRAVE</span> un número de disco vacío se convertía en «disco 0»; no llegó a escribir porque falló antes (tamaño de búfer) · <b>corregido</b>: se rechaza el destino vacío y todo disco que no sea USB, de arranque o de sistema</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Ronda 3 · WSL y Kali Linux reales (20/11/2026, 17:08 – 17:20)</h2>
+  <p>Activación real de WSL y de Kali Linux con la propia Eureka_CyberKit en el equipo de pruebas, instalación real de un paquete de herramientas de Kali y comprobación del resto sin instalarlos.</p>
+  <div class="cards">
+    <div class="card"><b>WSL en 33 s</b><span>sin reinicio (ya había hipervisor activo)</span></div>
+    <div class="card"><b>Kali en 24 s</b><span>descarga, registro y apt-get update</span></div>
+    <div class="card"><b>2 paquetes de Kali reales</b><span>auditoría en 17 s y OSINT en 176 s</span></div>
+    <div class="card"><b>2 fallos reales corregidos</b><span>detección en Kali y paquete roto</span></div>
+  </div>
+  <table>
+    <tr><th>Hora</th><th>Paso</th><th>Tiempo</th><th>Resultado</th></tr>
+    <tr><td>17:08:56</td><td><code>-Herramientas wsl</code>: <code>wsl --install --no-distribution</code> con permiso de administrador</td><td>33 s</td><td><span class="st ok">OK</span> WSL 2 listo sin reiniciar</td></tr>
+    <tr><td>17:09:43</td><td><code>-Herramientas kali</code>: <code>wsl --install -d kali-linux --no-launch</code> + <code>apt-get update</code> como root (WSL se detecta como ya instalado)</td><td>24 s</td><td><span class="st ok">OK</span> Kali Linux Rolling en WSL 2</td></tr>
+    <tr><td>17:10:19</td><td><code>-Herramientas kali-grc</code>: 9 paquetes (Lynis, OpenSCAP, testssl.sh, sslscan, Trivy, gitleaks, TruffleHog, checksec, Nmap); el progreso de apt se lee en vivo</td><td>17 s</td><td><span class="st ok">OK</span> «10 upgraded, 43 newly installed», 99,7 MB</td></tr>
+    <tr><td>17:11</td><td>Las herramientas responden dentro de Kali</td><td>—</td><td><span class="st ok">OK</span> Lynis 3.1.6, sslscan 2.1.5, OpenSCAP 1.4.4, Nmap 7.99, checksec 2.6.0; Trivy, gitleaks y TruffleHog vienen compiladas como «dev»; testssl.sh se llama <code>testssl</code></td></tr>
+    <tr><td>17:12</td><td>Detección desde la app</td><td>—</td><td><span class="st ko">Fallo</span> → <span class="st ok">corregido</span>: «Kali: auditoría» aparecía vacío (ver incidencia 6); tras la corrección: «Instalado en Kali», y OSINT «Parcial (1/19)» porque Kali ya trae whois</td></tr>
+    <tr><td>17:14</td><td>Tamaño real de los demás paquetes (apt sin instalar)</td><td>—</td><td>Pentesting: 2.475 MB de descarga / 8,4 GB en disco · Malware: 2.301 MB / 7,1 GB · Forense: 1.389 MB / 5,0 GB · OSINT: 869 MB / 3,4 GB</td></tr>
+    <tr><td>17:15</td><td>Paquete forense</td><td>—</td><td><span class="st ko">Fallo</span> → <span class="st ok">corregido</span>: apt no podía resolverlo (ver incidencia 7)</td></tr>
+    <tr><td>17:18</td><td><code>Run-Tests.ps1 -Online</code> con la nueva prueba de instalabilidad en Kali</td><td>—</td><td><span class="st ok">94 / 94</span>, los cinco paquetes de Kali se pueden instalar</td></tr>
+    <tr><td>17:14:51</td><td><code>-Herramientas kali-osint</code>: 19 paquetes, a petición del usuario</td><td>176 s</td><td><span class="st ok">OK</span> «11 upgraded, 700 newly installed», 869 MB de descarga</td></tr>
+    <tr><td>17:18</td><td>Las 18 herramientas OSINT están en el PATH de Kali y responden</td><td>—</td><td><span class="st ok">OK</span> theHarvester 4.11.1, SpiderFoot, Recon-ng, Sherlock 0.16.0, Amass, subfinder, dnsx, dnsrecon, Sublist3r, Metagoofil, Instaloader, h8mail, dnstwist, sn0int, Photon, Shodan, ExifTool 13.55, whois. La app lo detecta como «Instalado en Kali»; Kali ocupa 6 GB en total</td></tr>
+  </table>
+  <h3>Incidencias de esta ronda</h3>
+  <table>
+    <tr><th>#</th><th>Incidencia</th><th>Solución</th></tr>
+    <tr><td>6</td><td>La app no detectaba los paquetes instalados en Kali: <code>wsl.exe -- dpkg-query -f='${Package}'</code> pasa por el intérprete de Linux, que vaciaba las variables del formato.</td><td><code>wsl.exe --exec</code> (sin intérprete). Detecta 326 paquetes y el estado por paquete.</td></tr>
+    <tr><td>7</td><td>El paquete <code>zeek</code> de Kali está roto ahora mismo (exige <code>libc6 &lt; 2.38</code> y Kali trae 2.42) y bloqueaba todo «Kali: forense».</td><td>Quitado del paquete. Nueva prueba <code>-Online</code>: si Kali está instalada, simula con apt la instalación de cada paquete para detectar estos conflictos. La comprobación contra el índice solo veía que el paquete existía.</td></tr>
+  </table>
+  <p class="mu">Quedan sin instalar, por decisión del usuario, los paquetes de pentesting (8,4 GB), malware (7,1 GB) y forense (5,0 GB); están validados con apt.</p>
+</section>
+<section>
+  <h2>Ronda 2 · versión 1.2.0 (20/11/2026, 16:56 – 17:06)</h2>
+  <p>Tras añadir la <b>sesión temporal</b> y <b>Abrir en Sandbox</b>, y una vez activado Windows Sandbox en el equipo (con la propia Eureka_CyberKit y un reinicio), se repitieron todas las pruebas y se probó por primera vez de verdad la instalación y desinstalación, dentro de un Sandbox desechable para no tocar el equipo.</p>
+  <div class="cards">
+    <div class="card"><b>160 / 160 pruebas</b><span>batería completa con red y winget en 48 s</span></div>
+    <div class="card"><b>27 pasos · 0 errores</b><span>simulación de los seis perfiles en 30 s</span></div>
+    <div class="card"><b>Sesión temporal real</b><span>instalar, anotar y quitar en Windows Sandbox: correcto</span></div>
+    <div class="card"><b>3 incidencias</b><span>corregidas o documentadas</span></div>
+  </div>
+
+  <h3>R2.1 · Eureka_CyberKit dentro de Windows Sandbox (prueba real)</h3>
+  <table>
+    <tr><th>Hora</th><th>Paso</th><th>Resultado</th></tr>
+    <tr><td>16:56:50</td><td>Se abre el Sandbox con la configuración generada por la app (programa en solo lectura, red, carpeta Intercambio)</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>16:56:50 – 16:57:31</td><td>Preparación automática de winget (el Sandbox no lo trae)</td><td><span class="st ok">OK</span> 41 s · winget 1.29.380</td></tr>
+    <tr><td>16:57:31</td><td>Arranque de la interfaz dentro del Sandbox</td><td><span class="st ok">OK</span> lanzada; registro de arranque en <code>Sandbox-intercambio</code></td></tr>
+  </table>
+
+  <h3>R2.2 · Sesión temporal con instalación y desinstalación reales (en Sandbox)</h3>
+  <table>
+    <tr><th>Hora</th><th>Paso</th><th>Tiempo</th><th>Resultado</th></tr>
+    <tr><td>17:00:20</td><td>Preparar winget</td><td>39 s</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>17:00:59</td><td>Estado inicial: Notepad++ no instalado</td><td>—</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>17:01:02</td><td><code>-Herramientas notepadpp,hayabusa -Modo Instalar -Temporal</code>: Notepad++ por winget (hash del instalador verificado por winget) y Hayabusa al kit por no tener instalador (SHA-256 verificada con GitHub)</td><td>139 s (la instalación del MSI de Notepad++ ocupa casi 2 min)</td><td><span class="st ok">OK</span> ambas anotadas: <code>notepadpp [install]</code>, <code>hayabusa [portable]</code></td></tr>
+    <tr><td>17:03:20</td><td>Repetir la instalación de Notepad++ en modo temporal</td><td>1 s</td><td><span class="st ok">OK</span> winget: «ya estaba instalada y al día»; el registro no se duplica</td></tr>
+    <tr><td>17:03:23</td><td><code>-LimpiarTemporales</code> (estimado 33 s)</td><td>5 s</td><td><span class="st ok">OK</span> Notepad++ desinstalado, Hayabusa borrada del kit, registro vacío</td></tr>
+    <tr><td>17:03:31</td><td>El Sandbox se apaga solo y se descarta</td><td>—</td><td><span class="st ok">OK</span></td></tr>
+  </table>
+  <p class="mu">La limpieza tardó 5 s frente a 33 s estimados: era la primera desinstalación, sin historial. La duración real queda guardada y la próxima estimación será mucho más ajustada.</p>
+
+  <h3>R2.3 · Repetición de la batería y de la simulación</h3>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td><code>Run-Tests.ps1 -Online -Winget</code> (17:03:45)</td><td><span class="st ok">160 / 160</span> en 48 s: código, catálogo, interfaz, descargas, sesión temporal, Sandbox, fuentes portables, paquetes de Kali, configuración de Sysmon e identificadores de winget</td></tr>
+    <tr><td><code>Run-Tests.ps1</code> sin red (tras las correcciones)</td><td><span class="st ok">24 / 24</span></td></tr>
+    <tr><td>Simulación de los seis perfiles (17:04:57)</td><td><span class="st ok">27 pasos, 0 errores, 30 s</span>. Mismos resultados por perfil que en la ronda 1, más dos pasos nuevos: sesión temporal simulada (avisa de que WSL y Kali no pueden ser temporales) y generación de la sesión de Sandbox (3 carpetas montadas, red activa). La detección ya ve el Espacio aislado de Windows como «Activada»</td></tr>
+  </table>
+
+  <h3>R2.4 · Incidencias de esta ronda</h3>
+  <table>
+    <tr><th>#</th><th>Incidencia</th><th>Solución</th></tr>
+    <tr><td>3</td><td>En simulación, la limpieza de temporales terminaba con «1 pendiente» como aviso, aunque simular nunca quita nada.</td><td>Corregido: ahora dice «[simulación] Se quitarían N…».</td></tr>
+    <tr><td>4</td><td>Con un Sandbox ya abierto, abrir otro da un error poco claro de Windows (solo se permite uno).</td><td>Corregido: «Abrir en Sandbox» lo detecta y explica que hay que cerrar el actual.</td></tr>
+    <tr><td>5</td><td>Diagnóstico erróneo durante el desarrollo: se dio por desactivada la virtualización porque <code>VirtualizationFirmwareEnabled</code> aparece como falso cuando ya hay un hipervisor en marcha.</td><td>Documentado: lo correcto es <code>Win32_ComputerSystem.HypervisorPresent</code>. La app no usa ese dato.</td></tr>
+  </table>
+  <p class="mu">Observación sin impacto: el registro de arranque del Sandbox muestra una vez «The term 'winget' is not recognized…» mientras se instala winget; es un mensaje interno del módulo de Microsoft y la preparación termina bien.</p>
+</section>
+
+<h2 style="margin:24px 4px 12px">Ronda 1 · versión 1.1.0 (20/11/2026, 15:46)</h2>
+<section>
+  <h2>1. Resumen</h2>
+  <div class="cards">
+    <div class="card"><b>25 pasos · 0 errores</b><span>29 s de principio a fin</span></div>
+    <div class="card"><b>80 instalaciones simuladas</b><span>las recomendadas de los 6 perfiles</span></div>
+    <div class="card"><b>83 descargas portables simuladas</b><span>con la versión y el archivo exactos de hoy</span></div>
+    <div class="card"><b>6 descargas reales</b><span>una por perfil, verificadas y borradas al terminar</span></div>
+  </div>
+  <p>Se ha recorrido el uso completo de los seis perfiles con el mismo código que usa la aplicación (módulos de <code>Modules\</code>), sin modificar el equipo: las instalaciones se ejecutaron en <b>modo simulación</b> y las descargas reales se hicieron en una carpeta temporal que se borró al acabar. Se encontraron <b>2 incidencias</b>, ya corregidas (apartado 5).</p>
+</section>
+
+<section>
+  <h2>2. Condiciones de la prueba</h2>
+  <div class="kv">
+    <b>Fecha e inicio</b><span>20/11/2026, 15:46:52</span>
+    <b>Versión</b><span>Eureka_CyberKit 1.1.0 (catálogo de 134 herramientas y 6 perfiles)</span>
+    <b>Sistema</b><span>Windows 11 Pro, Windows PowerShell 5.1, winget disponible, WSL no instalado, Smart App Control activado</span>
+    <b>Datos de la app</b><span>Carpeta temporal propia (<code>CFG_DATA</code>), sin tocar las preferencias del usuario</span>
+    <b>Red</b><span>Consultas reales a GitHub, Microsoft, Malwarebytes y winget. Se usó el token de la sesión de GitHub CLI para no chocar con el límite de 60 consultas/hora</span>
+    <b>Script</b><span>Simulación por pasos con medida de tiempos y captura del registro; resultados en JSON</span>
+  </div>
+</section>
+
+<section>
+  <h2>3. Entorno (comprobaciones reales de solo lectura)</h2>
+  <table>
+    <tr><th>Paso</th><th>Tiempo</th><th>Resultado</th></tr>
+    <tr><td>Validación del catálogo</td><td>0,1 s</td><td><span class="st ok">OK</span> 134 herramientas, 6 perfiles, 0 problemas</td></tr>
+    <tr><td>Detección de lo instalado (<code>winget export</code>, módulos de PowerShell, recetas)</td><td>2,6 s</td><td><span class="st ok">OK</span> 6 herramientas del catálogo ya instaladas en el equipo</td></tr>
+    <tr><td>Estado de WSL</td><td>0,0 s</td><td><span class="st wa">Sin WSL</span> no instalado: Kali solo puede probarse en simulación en este equipo</td></tr>
+    <tr><td>Búsqueda de actualizaciones (sin aplicar)</td><td>0,7 s</td><td><span class="st ok">Al día</span> ninguna pendiente. Wireshark ya estaba en 4.6.10: la había actualizado la <b>actualización automática</b> de Eureka_CyberKit al abrirlo minutos antes (4.6.9 → 4.6.10)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Simulación por perfil</h2>
+  <p>Para cada perfil: (a) instalación simulada de sus recomendadas, tal como haría el botón <b>Instalar</b> tras elegir el perfil en la pantalla inicial; (b) descarga portable simulada de todo lo que el perfil puede llevar en un USB; (c) una descarga portable real pequeña.</p>
+  <table>
+    <tr><th>Perfil</th><th>(a) Instalable simulado</th><th>(b) Portable simulado</th><th>(c) Descarga real</th></tr>
+    <tr><td><b>Blue Team</b></td><td>14 correctas en 1,3 s. Sysmon con configuración de SwiftOnSecurity; 3 sin instalador pasan a portable (Hayabusa, Chainsaw, CyberChef); WSL + Kali + 13 paquetes forenses</td><td>19 en 2,7 s · 306 MB conocidos (9 con tamaño publicado; Sysinternals y Microsoft no lo publican)</td><td>Chainsaw v2.18.0 · 3,4 MB · 1,2 s · SHA-256 verificada con GitHub</td></tr>
+    <tr><td><b>Red Team</b></td><td>13 correctas en 0,6 s. Nuclei y CyberChef a portable; WSL + Kali + 29 paquetes de pentesting; 9 avisos de uso responsable mostrados</td><td>12 en 2,9 s · 203 MB conocidos</td><td>ffuf v2.3.0 · 4,3 MB · 0,6 s · SHA-256 verificada</td></tr>
+    <tr><td><b>Malware y RE</b></td><td>18 correctas en 0,9 s. Espacio aislado de Windows + laboratorio sin red; pestudio, capa, Ghidra y CyberChef a portable; Kali + 22 paquetes de análisis</td><td>22 en 4,6 s · 1.177 MB conocidos (Ghidra 543 MB). Aviso: Ghidra necesita Java 21 en el equipo de destino</td><td>PE-sieve v0.4.1.1 · 1,2 MB · 0,6 s · SHA-256 verificada · sin firma digital (normal en este proyecto)</td></tr>
+    <tr><td><b>GRC</b></td><td>14 correctas en 0,5 s. PingCastle, HardeningKitty, Policy Analyzer y LGPO a portable; Kali + 9 paquetes de auditoría</td><td>16 en 2,3 s · 384 MB conocidos. Aviso: Dependency-Check necesita Java</td><td>LGPO · 0,5 MB · 0,2 s · huella SHA-256 registrada (Microsoft no publica huella)</td></tr>
+    <tr><td><b>OSINT</b></td><td>13 correctas en 0,3 s. Perfil de Firefox OSINT, cuaderno de Obsidian; CyberChef a portable; Kali + 19 paquetes OSINT</td><td>9 en 2,3 s · 346 MB conocidos. Aviso: SpiderFoot, theHarvester y Sherlock necesitan Python (o usar el paquete de Kali)</td><td>yt-dlp 2026.10.26 · 22,5 MB · 0,9 s · SHA-256 verificada</td></tr>
+    <tr><td><b>Hogar</b></td><td>6 correctas y 2 desde su web en 0,0 s. Revisión de seguridad; Microsoft Safety Scanner a portable; Have I Been Pwned e INCIBE se abren en el navegador</td><td>5 en 0,3 s</td><td>AdwCleaner · 9,2 MB · 0,4 s · firmado por Malwarebytes Inc</td></tr>
+  </table>
+  <h3>Pasos finales</h3>
+  <table>
+    <tr><th>Paso</th><th>Tiempo</th><th>Resultado</th></tr>
+    <tr><td>Revisión de seguridad real del equipo (perfil Hogar, solo lectura)</td><td>2,3 s</td><td><span class="st ok">OK</span> 11 comprobaciones: 8 correctas y 3 a mejorar. El detalle no se incluye aquí por confidencialidad del equipo; el informe se genera en <code>Exportaciones\</code></td></tr>
+    <tr><td>Índice HTML del kit y retirada de una herramienta</td><td>0,0 s</td><td><span class="st ok">OK</span> INDICE.html generado; Chainsaw retirado del kit y del inventario</td></tr>
+    <tr><td>Consola: <code>-SinInterfaz -Listar -Perfil grc</code></td><td>0,4 s</td><td><span class="st ok">OK</span> listado con recomendadas, tipo de instalación y portable</td></tr>
+    <tr><td>Limpieza</td><td>—</td><td><span class="st ok">OK</span> carpeta temporal y descargas borradas</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. Incidencias detectadas y corregidas</h2>
+  <table>
+    <tr><th>#</th><th>Incidencia</th><th>Impacto</th><th>Corrección</th></tr>
+    <tr><td>1</td><td>El laboratorio aislado montaba la carpeta del kit guardada en las preferencias, no la elegida en ese momento en la ventana (las preferencias se guardan al cerrar).</td><td>Si cambiabas la carpeta del kit y preparabas el laboratorio sin cerrar, el Sandbox no veía tu kit nuevo.</td><td><code>Set-CkKitPath</code> / <code>Get-CkKitPath</code>: cada proceso fija la carpeta en uso y las recetas la leen de ahí.</td></tr>
+    <tr><td>2</td><td>En simulación se repetía «se crearía la carpeta…» una vez por herramienta.</td><td>Registro ruidoso (hasta 22 líneas repetidas).</td><td>El aviso se da una sola vez al empezar el lote.</td></tr>
+  </table>
+  <p>Tras las correcciones, las 20 pruebas sin red pasan. La batería completa con red (<code>-Online -Winget</code>) dio 155 de 156; el único fallo fue un límite temporal de la API de GitHub con Chainsaw, que se comprobó a continuación sin problema.</p>
+</section>
+
+<section>
+  <h2>6. Pruebas complementarias de la misma jornada</h2>
+  <table>
+    <tr><th>Prueba</th><th>Resultado</th></tr>
+    <tr><td>Interfaz: pantalla inicial de perfil, detalle de recetas y Kali, temas claro/oscuro, vista del kit (capturas automáticas)</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Cola de actualizaciones simulada: «⟳ Actualizando 37 % · queda 59 s», «⏳ En cola · libre en 1 min 39 s», barra de estado con el total</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Actualización automática real al abrir la app: Wireshark 4.6.9 → 4.6.10</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Descargas portables reales de todos los formatos: zip, 7z, tar.gz, gz, exe, código fuente, módulo de PowerShell, Ghidra (543 MB, rutas largas)</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Instalador por usuario: instalar, integridad del código, datos en <code>%LOCALAPPDATA%</code>, desinstalar sin restos</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Paquetes de Kali comprobados contra el índice oficial (main/contrib/non-free)</td><td><span class="st ok">OK</span> los 5 grupos de paquetes (92 nombres) existen</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. Lo que esta simulación NO cubre</h2>
+  <ul>
+    <li><b>WSL y Kali reales</b>: este equipo no tiene WSL; la instalación de WSL (pide administrador y reinicio), el registro de Kali y los <code>apt-get install</code> solo se han simulado.</li>
+    <li><b>Recetas reales</b>: Sysmon como servicio, el laboratorio de Sandbox, el perfil de Firefox y el cuaderno de Obsidian no se han ejecutado para no cambiar el equipo; su lógica está probada en simulación y revisada.</li>
+    <li><b>Instalaciones con winget</b>: simuladas en esta ronda; en la ronda 2 se probaron de verdad (instalar y desinstalar) dentro de Windows Sandbox.</li>
+    <li><b>Microsoft Defender</b>: no se ha descargado ninguna herramienta ofensiva real (Metasploit, NetExec, Ligolo-ng…), que Defender suele bloquear.</li>
+    <li><b>Ejecutables firmados</b>: los <code>.exe</code> de Eureka_CyberKit van sin firma; Smart App Control los bloquea en este equipo y se probaron cargándolos en memoria.</li>
+  </ul>
+  <p class="tip">Actualización: Windows Sandbox (ronda 2) y WSL con Kali (ronda 3) ya están activados y probados de verdad. Para Kali solo faltan los paquetes grandes; ten en cuenta que WSL necesita un equipo o máquina virtual de pruebas con virtualización anidada (WSL no funciona dentro de Windows Sandbox); las recetas de Windows (Sysmon, Firefox, Obsidian) se pueden probar en un Windows Sandbox con Eureka_CyberKit dentro.</p>
+</section>
+
+</main>
+</body>
+</html>

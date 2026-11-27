@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USB Kali Live · Eureka_CyberKit</title>
+<meta name="description" content="Guía del USB de arranque de Eureka_CyberKit con Kali Linux Live oficial: descarga verificada con SHA-256 y GPG, escritura verificada, persistencia y kit.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>USB de arranque · Kali Live</h1>
+  <p>Eureka_CyberKit 1.5.0 · <code style="color:inherit;background:transparent;border:0">Eureka_CyberKit_USB_KaliLive.zip</code> · Kali Linux oficial con persistencia y tu kit</p>
+  <nav><a href="index.html">Inicio</a><a href="Version-Instalable.html">Instalable</a><a href="Version-Portable.html">Portable</a><a href="Version-USB-WindowsPE.html">USB Windows PE</a><a href="Version-USB-KaliLive.html">USB Kali Live</a><a href="Estudio-USB-de-arranque.html">Estudio previo</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Para quién es</h2>
+  <p>Para pentesting, auditorías de red y análisis forense con las herramientas de Linux, en cualquier PC, sin instalar nada en su disco. Con <b>persistencia</b>, tus cambios en Kali (herramientas añadidas, configuraciones, resultados) se conservan entre arranques. La partición <code>CK_KIT</code> lleva además tu kit de Windows y una carpeta de evidencias, legible desde Windows y desde Kali.</p>
+  <div class="kv">
+    <b>Qué se publica</b><span>El asistente (programa completo + <code>Crear-USB-KaliLive.cmd</code>). La ISO de Kali (unos 4,4 GB) se descarga de <code>cdimage.kali.org</code> en tu equipo: así siempre es la última oficial y no supera el límite de tamaño de GitHub</span>
+    <b>Memoria</b><span>16 GB recomendados (ISO + 8 GB de persistencia + kit). Sin persistencia, 8 GB. Se borra entera</span>
+    <b>Particiones</b><span>1–2: Kali Live (ISO híbrida, solo lectura) · 3: <code>persistence</code> ext4 con <code>persistence.conf</code> «/ union» · 4: <code>CK_KIT</code> exFAT (tipo 07, Windows la monta)</span>
+    <b>Necesita</b><span>Administrador para escribir la memoria. Para la persistencia y <code>CK_KIT</code>: Kali en WSL 2 (Eureka_CyberKit lo instala desde el perfil Red Team o Malware), porque Windows no sabe crear particiones ext4</span>
+  </div>
+</section>
+
+<section>
+  <h2>Cadena de confianza de la descarga</h2>
+  <ol>
+    <li>Lee <code>SHA256SUMS</code> de la carpeta <code>current</code> oficial y localiza la imagen <code>kali-linux-AAAA.N-live-amd64.iso</code>.</li>
+    <li>Descarga <code>SHA256SUMS.gpg</code> y la clave de archivo de Kali, comprueba que su huella es <code>827C 8569 F251 8CC6 77FE CA1A ED65 462E C8D5 E4C5</code> y verifica la firma con GnuPG (vale el de Gpg4win o el que trae Git para Windows). Si no hay GnuPG, avisa y continúa solo con la huella publicada por HTTPS.</li>
+    <li>Descarga la ISO con BITS (reanudable: si se corta, vuelve a lanzarlo) y comprueba su SHA-256 contra el <code>SHA256SUMS</code> <b>firmado</b>. Si no coincide, la borra.</li>
+    <li>Escribe la ISO sector a sector y la <b>vuelve a leer</b> de la memoria para comprobar que la huella es idéntica.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Crear la memoria</h2>
+  <ol>
+    <li>Descomprime <code>Eureka_CyberKit_USB_KaliLive.zip</code> (o desde Eureka_CyberKit: <b>Kit portable descargado</b> → <b>USB de arranque · Kali Live…</b>).</li>
+    <li>Conecta la memoria y ejecuta <code>Crear-USB-KaliLive.cmd</code> (pide administrador).</li>
+    <li>Elige la memoria entre las <b>USB</b> que se muestran y escribe <b>BORRAR</b>.</li>
+    <li>Al terminar tienes Kali, la persistencia y <code>CK_KIT</code> con el programa, el kit, <code>Evidencias</code> y un <code>LEEME.txt</code> con la versión y las huellas.</li>
+  </ol>
+  <pre>powershell -ExecutionPolicy Bypass -File USB\Crear-USB-KaliLive.ps1 -SoloDescargar      # solo descarga y verifica
+powershell -ExecutionPolicy Bypass -File USB\Crear-USB-KaliLive.ps1 -Disco 4 -PersistenciaGB 16
+powershell -ExecutionPolicy Bypass -File USB\Crear-USB-KaliLive.ps1 -PersistenciaGB 0     # sin persistencia</pre>
+</section>
+
+<section>
+  <h2>Arrancar y elegir el modo</h2>
+  <table>
+    <tr><th>Entrada del menú de arranque</th><th>Úsala para</th></tr>
+    <tr><td>Live system (amd64)</td><td>Uso puntual; al apagar no queda nada.</td></tr>
+    <tr><td>Live USB Persistence</td><td>Trabajo continuado: se guardan tus cambios en la partición <code>persistence</code>.</td></tr>
+    <tr><td>Live system (forensic mode)</td><td>Análisis: no monta automáticamente ningún disco ni usa la swap del equipo.</td></tr>
+  </table>
+  <p>Usuario y contraseña de Kali Live: <code>kali</code> / <code>kali</code>. Con persistencia, cámbiala con <code>passwd</code> el primer día.</p>
+</section>
+
+<section>
+  <h2>Arranque seguro y BitLocker</h2>
+  <p>Kali arranca con un cargador <i>shim</i> firmado y funciona con el arranque seguro activado en la mayoría de equipos. Si un equipo lo rechaza, desactiva temporalmente el arranque seguro en la BIOS/UEFI. <b>Ten a mano la clave de recuperación de BitLocker</b> de ese equipo: al cambiar la configuración de arranque, Windows puede pedirla al volver.</p>
+</section>
+
+<section>
+  <h2>Uso responsable</h2>
+  <p class="note">Kali incluye herramientas ofensivas. Úsalas solo en sistemas propios o con autorización expresa y por escrito del propietario, dentro del alcance acordado.</p>
+</section>
+
+<section>
+  <h2>Problemas frecuentes</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>«Sin Kali en WSL no se pueden crear particiones ext4»</td><td>La memoria ya arranca Kali sin persistencia. Instala «Kali Linux en WSL» desde Eureka_CyberKit y repite, o sigue la <a href="https://www.kali.org/docs/usb/usb-persistence/">guía oficial</a> desde el propio Kali.</td></tr>
+    <tr><td>«Lo leído de la memoria no coincide con la ISO»</td><td>Memoria o puerto defectuosos. Prueba otro puerto USB u otra memoria.</td></tr>
+    <tr><td>Windows ofrece «formatear» la memoria al conectarla</td><td>Es por las particiones de Linux que no reconoce. <b>No aceptes</b>: <code>CK_KIT</code> aparece con su letra y es la única que debes usar desde Windows.</td></tr>
+    <tr><td>La descarga se corta</td><td>Vuelve a lanzar el asistente: BITS continúa donde lo dejó.</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Datos locales del usuario (preferencias, registros, kit descargado y exportaciones)
+Config/
+Registros/
+Kit/
+Exportaciones/
+Eureka_CyberKit_Datos/
+instalado.txt
+# Compilación
+Build/obj/
+Dist/
+*.log
+*.bak
+*.tmp
+Recetas/
+Sandbox-intercambio/
+
+# Lanzador compilado (se publica en Releases, no en el código)
+/Eureka_CyberKit.exe

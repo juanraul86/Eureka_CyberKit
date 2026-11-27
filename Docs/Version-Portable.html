@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versión portable · Eureka_CyberKit</title>
+<meta name="description" content="Guía de la versión portable de Eureka_CyberKit (Eureka_CyberKit_Portable.exe y ZIP): sin instalar, en una memoria USB o carpeta.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Versión portable</h1>
+  <p>Eureka_CyberKit 1.5.0 · <code style="color:inherit;background:transparent;border:0">Eureka_CyberKit_Portable.exe</code> o <code style="color:inherit;background:transparent;border:0">Eureka_CyberKit.zip</code> · sin instalar nada</p>
+  <nav><a href="index.html">Inicio</a><a href="Version-Instalable.html">Instalable</a><a href="Version-Portable.html">Portable</a><a href="Version-USB-WindowsPE.html">USB Windows PE</a><a href="Version-USB-KaliLive.html">USB Kali Live</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Para quién es</h2>
+  <p>Para llevar Eureka_CyberKit y tu kit de herramientas en una memoria USB o una carpeta y usarlos en cualquier equipo Windows sin instalar el programa: intervenciones en equipos de clientes, máquinas de análisis aisladas, aulas o equipos donde no puedes dejar software instalado.</p>
+  <div class="kv">
+    <b>Formatos</b><span><code>Eureka_CyberKit_Portable.exe</code>: un solo archivo (unos 0,6 MB) que se descomprime al vuelo · <code>Eureka_CyberKit.zip</code>: la carpeta completa, se abre con <code>Eureka_CyberKit.cmd</code> (útil si Smart App Control bloquea ejecutables sin firmar)</span>
+    <b>Datos</b><span>Junto al ejecutable, en <code>Eureka_CyberKit_Datos</code>: preferencias, registros y, por defecto, el kit. Nada se escribe en el perfil del usuario ni en el registro de Windows</span>
+    <b>Administrador</b><span>No. Lo pedirán solo los instaladores de herramientas que lo necesiten, si eliges instalar en ese equipo</span>
+  </div>
+</section>
+
+<section>
+  <h2>Cómo prepararla en una memoria</h2>
+  <ol>
+    <li>Copia <code>Eureka_CyberKit_Portable.exe</code> a la memoria (NTFS o exFAT; en FAT32 algunas herramientas de más de 4 GB no caben).</li>
+    <li>Ábrelo, elige perfil y cambia el modo a <b>Portable</b>. La carpeta de destino propuesta está en la propia memoria.</li>
+    <li>Pulsa <b>Descargar</b>. Cada herramienta queda en su carpeta, con un <code>INDICE.html</code> para abrirlas desde un navegador y un manifiesto con versión, origen, SHA-256 y firma de cada una.</li>
+    <li>La pestaña <b>Kit portable descargado</b> permite abrir, actualizar o quitar cada herramienta del kit.</li>
+  </ol>
+  <p class="tip">Comprueba la huella del ejecutable con el <code>MANIFIESTO-v1.5.0.txt</code>: <code>Get-FileHash .\Eureka_CyberKit_Portable.exe -Algorithm SHA256</code>.</p>
+</section>
+
+<section>
+  <h2>Qué hace distinto respecto a la instalable</h2>
+  <table>
+    <tr><th>Aspecto</th><th>Portable</th><th>Instalable</th></tr>
+    <tr><td>Dónde guarda los datos</td><td>Junto al .exe (viaja con la memoria)</td><td><code>%LOCALAPPDATA%\Eureka_CyberKit</code></td></tr>
+    <tr><td>Rastro en el equipo</td><td>Ninguno del programa (solo lo que tú instales)</td><td>Carpeta, accesos y entrada de desinstalación</td></tr>
+    <tr><td>Comprobación de integridad del código</td><td>El código va dentro del .exe y se extrae a una carpeta temporal en cada arranque</td><td>Lista de huellas incrustada</td></tr>
+    <tr><td>Actualizaciones y vulnerabilidades</td><td colspan="2">Iguales: críticas automáticas, normales descargadas y en espera; análisis CVE/KEV/EPSS del kit</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Uso por consola (scripts y equipos sin escritorio)</h2>
+  <pre>Eureka_CyberKit.cmd -SinInterfaz -Perfil malware -Recomendadas -Modo Portable -Destino E:\KitMalware
+Eureka_CyberKit.cmd -SinInterfaz -Actualizar -Destino E:\KitMalware</pre>
+  <p>Detalle de todos los parámetros en el <a href="Manual-de-uso-e-instalacion.html">manual</a>.</p>
+</section>
+
+<section>
+  <h2>Buenas prácticas en equipos ajenos</h2>
+  <ul>
+    <li>Marca <b>Instalación temporal</b> si instalas algo en el equipo del cliente: se desinstala solo y en silencio al cerrar.</li>
+    <li>Para analizar un equipo posiblemente comprometido sin arrancar su Windows, usa el <a href="Version-USB-WindowsPE.html">USB de Windows PE</a>: lleva este mismo kit.</li>
+    <li>La memoria puede infectarse si la conectas a un equipo comprometido: ten una copia limpia del kit y revisa su manifiesto (huellas SHA-256) al volver.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Problemas frecuentes</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>El .exe no arranca (Smart App Control / directiva de empresa)</td><td>Usa <code>Eureka_CyberKit.zip</code> y <code>Eureka_CyberKit.cmd</code>.</td></tr>
+    <tr><td>Rutas demasiado largas al extraer</td><td>Eureka_CyberKit extrae en una carpeta temporal corta y mueve con robocopy; si la memoria está muy anidada, usa una ruta corta como <code>E:\Kit</code>.</td></tr>
+    <tr><td>Una herramienta se descarta tras descargarla</td><td>Su huella o su firma no coinciden con las publicadas: se conserva la versión anterior y se anota en el registro. Vuelve a intentarlo más tarde.</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

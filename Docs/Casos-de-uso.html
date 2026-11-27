@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casos de uso · Eureka_CyberKit</title>
+<meta name="description" content="Casos de uso de Eureka_CyberKit para los seis perfiles: Blue Team, Red Team, análisis de malware, GRC, OSINT y usuario doméstico, más casos comunes.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Casos de uso</h1>
+  <p>Eureka_CyberKit 1.3.0 · quién lo usa, para qué y cómo, perfil a perfil</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-simulacion.html">Bitácora de la simulación</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Cómo leer esta página</h2>
+  <p>Cada caso indica el <b>actor</b>, el <b>objetivo</b>, lo que necesita antes (<b>precondiciones</b>), los <b>pasos en Eureka_CyberKit</b> y el <b>resultado</b>. Todos empiezan igual: abrir la app y elegir el perfil en «¿Qué perfil vas a usar?». Los nombres entre comillas son botones o casillas de la interfaz.</p>
+  <ol class="toc">
+    <li><a href="#blue">Blue Team / SOC y defensa (BT-1 a BT-3)</a></li>
+    <li><a href="#red">Red Team / pentesting (RT-1 a RT-3)</a></li>
+    <li><a href="#malware">Análisis de malware (MA-1 a MA-3)</a></li>
+    <li><a href="#grc">Vulnerabilidades y cumplimiento (GR-1 a GR-3)</a></li>
+    <li><a href="#osint">OSINT e inteligencia (OS-1 a OS-3)</a></li>
+    <li><a href="#home">Usuario doméstico (HO-1 a HO-3)</a></li>
+    <li><a href="#comunes">Casos comunes a todos (CO-1 a CO-14)</a></li>
+    <li><a href="#verificacion">Estado de verificación de cada caso</a></li>
+  </ol>
+  <p class="note">Las herramientas ofensivas o intrusivas (⚠) solo deben usarse en sistemas propios, laboratorios o con autorización por escrito.</p>
+</section>
+
+<section id="blue">
+  <h2>Blue Team / SOC y defensa</h2>
+  <h3>BT-1 · Dar visibilidad a un equipo Windows</h3>
+  <div class="kv">
+    <b>Actor</b><span>Administrador de sistemas o analista de SOC</span>
+    <b>Objetivo</b><span>Registrar procesos, conexiones y cambios para poder detectar e investigar</span>
+    <b>Precondiciones</b><span>Permiso de administrador en el equipo</span>
+    <b>Pasos</b><span>Perfil <i>Blue Team</i> → «Continuar con este perfil» → «Instalar». Se instala <b>Sysmon con configuración de referencia</b> (SwiftOnSecurity, firma de Microsoft verificada), Sysinternals y Wireshark</span>
+    <b>Resultado</b><span>Eventos de Sysmon en el Visor de eventos (botón «Abrir» de la ficha lo lleva directamente al registro Operational)</span>
+  </div>
+  <h3>BT-2 · Triaje de registros tras una alerta</h3>
+  <div class="kv">
+    <b>Actor</b><span>Analista de SOC de guardia</span>
+    <b>Objetivo</b><span>Saber en minutos si un equipo muestra señales de ataque</span>
+    <b>Pasos</b><span>Con el perfil instalado, Hayabusa y Chainsaw están en la carpeta del kit. «Kit portable descargado» → Hayabusa → «Abrir herramienta» (abre una consola en su carpeta) → <code>hayabusa csv-timeline -d C:\Windows\System32\winevt\Logs -o linea.csv</code></span>
+    <b>Resultado</b><span>Línea de tiempo de alertas Sigma para revisar en Timeline Explorer o Excel</span>
+  </div>
+  <h3>BT-3 · Respuesta a incidentes con forense en Linux</h3>
+  <div class="kv">
+    <b>Actor</b><span>Equipo de respuesta a incidentes</span>
+    <b>Objetivo</b><span>Analizar una imagen de disco o un pcap con herramientas de Linux sin montar otra máquina</span>
+    <b>Precondiciones</b><span>Virtualización activada (en el equipo de pruebas WSL se activó sin reiniciar porque ya había hipervisor)</span>
+    <b>Pasos</b><span>Las recomendadas incluyen <b>WSL, Kali Linux y «Kali: forense y respuesta»</b> (Sleuth Kit, Suricata, tshark, Chainsaw, rkhunter…). En la ficha de Kali, «Abrir» abre la terminal de Kali</span>
+    <b>Resultado</b><span>Herramientas forenses de Linux disponibles junto a las de Windows</span>
+  </div>
+</section>
+
+<section id="red">
+  <h2>Red Team / pentesting y hacking ético</h2>
+  <h3>RT-1 · Preparar un puesto de pentesting en una tarde</h3>
+  <div class="kv">
+    <b>Actor</b><span>Auditor o pentester</span>
+    <b>Objetivo</b><span>Tener Windows y Kali listos, con las herramientas habituales, sin configurar nada a mano</span>
+    <b>Precondiciones</b><span>Equipo o máquina virtual de laboratorio (Defender bloqueará parte de las herramientas ofensivas)</span>
+    <b>Pasos</b><span>Perfil <i>Red Team</i> → «Continuar» → «Instalar». Confirma el aviso de uso autorizado. Se instalan Nmap, Burp, ffuf, OpenVPN, WSL, Kali y <b>«Kali: herramientas de pentesting»</b> (Metasploit, NetExec, Impacket, Responder, Evil-WinRM, BloodHound.py, Certipy, SecLists…)</span>
+    <b>Resultado</b><span>Entorno combinado; la primera vez que abras Kali crearás tu usuario de Linux</span>
+  </div>
+  <h3>RT-2 · Laboratorio de formación (Hack The Box, TryHackMe, OSCP)</h3>
+  <div class="kv">
+    <b>Actor</b><span>Estudiante</span>
+    <b>Objetivo</b><span>Conectar a la VPN del laboratorio y atacar las máquinas de práctica</span>
+    <b>Pasos</b><span>Con el perfil instalado, OpenVPN conecta al laboratorio; el ataque se hace desde la terminal de Kali (botón «Abrir» de la ficha de Kali)</span>
+    <b>Resultado</b><span>Puesto listo para practicar de forma legal</span>
+  </div>
+  <h3>RT-3 · Auditoría web autorizada</h3>
+  <div class="kv">
+    <b>Actor</b><span>Auditor de aplicaciones</span>
+    <b>Objetivo</b><span>Revisar una web del cliente dentro del alcance firmado</span>
+    <b>Pasos</b><span>Filtro de categoría «Aplicaciones web»: Burp, ZAP, mitmproxy, ffuf, Gobuster; Nuclei para vulnerabilidades conocidas. Las que no tienen instalador se descargan solas como portables</span>
+    <b>Resultado</b><span>Herramientas de proxy, fuzzing y escaneo listas</span>
+  </div>
+</section>
+
+<section id="malware">
+  <h2>Análisis de malware e ingeniería inversa</h2>
+  <h3>MA-1 · Abrir un adjunto sospechoso sin riesgo</h3>
+  <div class="kv">
+    <b>Actor</b><span>Analista o técnico de soporte</span>
+    <b>Objetivo</b><span>Ver qué hace un archivo sin exponer el equipo</span>
+    <b>Precondiciones</b><span>Windows Pro/Enterprise/Education con virtualización (el Espacio aislado pide reiniciar la primera vez)</span>
+    <b>Pasos</b><span>Perfil <i>Malware</i> → «Instalar» (incluye el <b>Laboratorio de análisis aislado</b>). Descarga además el kit en modo portable. Copia la muestra en la carpeta <i>Muestras</i> y abre «Laboratorio de análisis (aislado)» del escritorio</span>
+    <b>Resultado</b><span>Windows desechable sin red ni portapapeles, con la muestra en <code>C:\Muestras</code> y el kit en <code>C:\Kit</code> (solo lectura). Todo se borra al cerrarlo</span>
+  </div>
+  <h3>MA-2 · Triaje estático de un ejecutable</h3>
+  <div class="kv">
+    <b>Actor</b><span>Analista de malware</span>
+    <b>Objetivo</b><span>Clasificar la muestra en minutos</span>
+    <b>Pasos</b><span>Dentro del laboratorio: Detect It Easy (empaquetador), pestudio (indicadores), capa (capacidades ATT&amp;CK), FLOSS (cadenas ofuscadas)</span>
+    <b>Resultado</b><span>Primer informe de capacidades y siguientes pasos (Ghidra, x64dbg, dnSpyEx)</span>
+  </div>
+  <h3>MA-3 · Documentos y binarios de Linux</h3>
+  <div class="kv">
+    <b>Actor</b><span>Analista</span>
+    <b>Objetivo</b><span>Revisar macros de Office, PDF o ELF</span>
+    <b>Pasos</b><span>«Kali: análisis de malware» aporta oletools, pdfid/pdf-parser, binwalk, radare2, Ghidra, YARA y ClamAV dentro de Kali</span>
+    <b>Resultado</b><span>El lado Linux del laboratorio (estilo REMnux) sin otra máquina virtual</span>
+  </div>
+</section>
+
+<section id="grc">
+  <h2>Gestión de vulnerabilidades y cumplimiento (GRC)</h2>
+  <h3>GR-1 · Evidencias de bastionado para una auditoría (ENS, ISO 27001)</h3>
+  <div class="kv">
+    <b>Actor</b><span>Responsable de seguridad</span>
+    <b>Objetivo</b><span>Demostrar que los equipos cumplen una línea base</span>
+    <b>Pasos</b><span>Perfil <i>GRC</i> → «Instalar». HardeningKitty compara con CIS/Microsoft; Policy Analyzer exporta las diferencias a Excel; LGPO aplica la línea base si se aprueba</span>
+    <b>Resultado</b><span>Informes de desviaciones adjuntables a la auditoría</span>
+  </div>
+  <h3>GR-2 · Revisión de Active Directory y Microsoft 365</h3>
+  <div class="kv">
+    <b>Actor</b><span>Administrador de identidades</span>
+    <b>Objetivo</b><span>Encontrar configuraciones de riesgo en el dominio y el inquilino</span>
+    <b>Pasos</b><span>PingCastle (informe y puntuación de AD), Locksmith (AD CS), Maester (Microsoft 365 / Entra ID). Los módulos de PowerShell se instalan para tu usuario</span>
+    <b>Resultado</b><span>Informes HTML priorizados</span>
+  </div>
+  <h3>GR-3 · Vulnerabilidades e inventario (NIS2, CRA)</h3>
+  <div class="kv">
+    <b>Actor</b><span>Equipo de vulnerabilidades o DevSecOps</span>
+    <b>Objetivo</b><span>Escanear la red y saber qué software y dependencias hay</span>
+    <b>Pasos</b><span>Nessus Essentials para la red; Syft genera SBOM; Trivy y Grype buscan CVE; en Kali, Lynis, OpenSCAP, testssl.sh y gitleaks/TruffleHog para secretos</span>
+    <b>Resultado</b><span>Lista de vulnerabilidades e inventario exportables</span>
+  </div>
+</section>
+
+<section id="osint">
+  <h2>OSINT / inteligencia de amenazas</h2>
+  <h3>OS-1 · Montar un puesto de investigación separado</h3>
+  <div class="kv">
+    <b>Actor</b><span>Investigador, periodista o analista de fraude</span>
+    <b>Objetivo</b><span>No mezclar la identidad personal con la de investigación</span>
+    <b>Pasos</b><span>Perfil <i>OSINT</i> → «Instalar». Se crea <b>«Firefox OSINT (investigación)»</b> (sin rastreo, sin fugas WebRTC ni geolocalización, sin guardar contraseñas) y se instala Tor Browser</span>
+    <b>Resultado</b><span>Navegador de investigación con acceso directo propio</span>
+  </div>
+  <h3>OS-2 · Documentar hallazgos con valor probatorio</h3>
+  <div class="kv">
+    <b>Actor</b><span>Investigador</span>
+    <b>Objetivo</b><span>Que cada dato tenga fuente, fecha, captura y huella</span>
+    <b>Pasos</b><span>Se crea el cuaderno <b>«Investigaciones OSINT»</b> en Documentos (ábrelo en Obsidian como bóveda). Capturas con ShareX y vídeos con yt-dlp en <i>Evidencias</i>; plantilla <i>Hallazgo</i> con SHA-256 y escala del Almirantazgo</span>
+    <b>Resultado</b><span>Investigación ordenada y reproducible</span>
+  </div>
+  <h3>OS-3 · Reconocimiento de una organización (con autorización)</h3>
+  <div class="kv">
+    <b>Actor</b><span>Analista de inteligencia o red team</span>
+    <b>Objetivo</b><span>Conocer la superficie expuesta</span>
+    <b>Pasos</b><span>«Kali: OSINT»: theHarvester, SpiderFoot, Recon-ng, Amass, subfinder, Sherlock, dnstwist (suplantaciones de dominio)</span>
+    <b>Resultado</b><span>Dominios, correos, subdominios y perfiles relacionados</span>
+  </div>
+</section>
+
+<section id="home">
+  <h2>Usuario doméstico o no técnico</h2>
+  <h3>HO-1 · ¿Está bien protegido mi ordenador?</h3>
+  <div class="kv">
+    <b>Actor</b><span>Cualquier persona</span>
+    <b>Objetivo</b><span>Saber qué mejorar sin entender de seguridad</span>
+    <b>Pasos</b><span>Perfil <i>Hogar</i> → seleccionar «Revisión de seguridad del equipo» → «Revisar ahora»</span>
+    <b>Resultado</b><span>Informe con cada punto en verde o naranja y un enlace «Abrir» que lleva al ajuste de Windows para corregirlo. No cambia nada por sí solo</span>
+  </div>
+  <h3>HO-2 · Proteger las cuentas</h3>
+  <div class="kv">
+    <b>Actor</b><span>Usuario doméstico</span>
+    <b>Objetivo</b><span>Dejar de repetir contraseñas y activar la verificación en dos pasos</span>
+    <b>Pasos</b><span>«Continuar con este perfil» → «Instalar»: Bitwarden, Ente Auth y UniGetUI; Have I Been Pwned se abre para comprobar si tu correo aparece en filtraciones</span>
+    <b>Resultado</b><span>Gestor de contraseñas, códigos 2FA y programas siempre actualizados</span>
+  </div>
+  <h3>HO-3 · «Creo que tengo un virus»</h3>
+  <div class="kv">
+    <b>Actor</b><span>Usuario doméstico</span>
+    <b>Objetivo</b><span>Una segunda opinión sin instalar otro antivirus</span>
+    <b>Pasos</b><span>Modo portable: AdwCleaner, Microsoft Safety Scanner y Kaspersky Virus Removal Tool se descargan a una carpeta y se ejecutan sin instalar. Si hay dudas, la ficha de INCIBE abre la línea 017</span>
+    <b>Resultado</b><span>Limpieza de adware y análisis completo; ayuda gratuita si hace falta</span>
+  </div>
+</section>
+
+<section id="comunes">
+  <h2>Casos comunes a todos los perfiles</h2>
+  <h3>CO-1 · USB de respuesta para equipos sin Internet</h3>
+  <div class="kv">
+    <b>Pasos</b><span>Elige «Descargar versión portable en la carpeta», selecciona el USB con «Examinar…» y pulsa «Descargar». Copia también <code>Eureka_CyberKit_Portable.exe</code></span>
+    <b>Resultado</b><span>Kit con <code>INDICE.html</code> e inventario con versión, firma y huella de cada herramienta</span>
+  </div>
+  <h3>CO-2 · Mantener todo al día sin pensar</h3>
+  <div class="kv">
+    <b>Pasos</b><span>Deja marcada «Actualizar automáticamente al iniciar». Al abrir, se actualiza lo instalado y el kit en segundo plano</span>
+    <b>Resultado</b><span>La columna de estado muestra la cuenta atrás de cada herramienta; si intentas usar una que se está actualizando, te dice cuánto falta y a qué hora estará libre</span>
+  </div>
+  <h3>CO-3 · Probar antes de cambiar nada</h3>
+  <div class="kv">
+    <b>Pasos</b><span>Marca «Solo simular» y pulsa «Instalar» o «Descargar»</span>
+    <b>Resultado</b><span>El registro muestra exactamente qué se haría (comandos, versiones, tamaños) sin tocar el equipo</span>
+  </div>
+  <h3>CO-4 · Automatizar en varios equipos</h3>
+  <div class="kv">
+    <b>Pasos</b><span><code>Eureka_CyberKit.cmd -SinInterfaz -Perfil blue -Recomendadas -Modo Instalar</code> desde un script o una herramienta de despliegue; <code>-Actualizar</code> para mantenerlos</span>
+    <b>Resultado</b><span>Mismo resultado que la interfaz, con código de salida 0/1 y registro en <code>Registros\</code></span>
+  </div>
+  <h3>CO-5 · Probar una herramienta y no dejar rastro</h3>
+  <div class="kv">
+    <b>Actor</b><span>Cualquier perfil (formación, demostración, una auditoría puntual)</span>
+    <b>Pasos</b><span>Marca «Sesión temporal (se desinstala al cerrar)», selecciona las herramientas y pulsa «Instalar». Al cerrar Eureka_CyberKit elige «Sí» en el aviso</span>
+    <b>Resultado</b><span>Se desinstala lo instalado en esa sesión (y lo que se descargó al kit por no tener instalador), con barra de avance y tiempo restante. Lo que ya tenías antes no se toca. Si la app se cerró de golpe, lo ofrece al abrirla de nuevo</span>
+    <b>Verificado</b><span>20/11/2026 en Windows Sandbox: Notepad++ (winget) y Hayabusa (kit) instalados en modo temporal en 139 s y quitados en 5 s; una segunda instalación no duplica el registro</span>
+  </div>
+  <h3>CO-6 · Un Windows desechable para trastear</h3>
+  <div class="kv">
+    <b>Precondiciones</b><span>Windows Pro/Enterprise/Education con virtualización y el Espacio aislado de Windows activado</span>
+    <b>Pasos</b><span>Botón «Abrir en Sandbox» de la cabecera. Dentro, Eureka_CyberKit se abre solo (la primera vez prepara winget); instala lo que quieras y guarda informes en <code>C:\Intercambio</code></span>
+    <b>Resultado</b><span>Al cerrar la ventana del Sandbox desaparece todo, sin desinstalar nada ni dejar restos en tu equipo</span>
+    <b>A tener en cuenta</b><span>Windows solo permite un Sandbox abierto a la vez; si ya hay uno, la app te lo indica</span>
+    <b>Verificado</b><span>20/11/2026: el Sandbox abre, winget queda listo en 41 s y Eureka_CyberKit arranca dentro</span>
+  </div>
+  <h3>CO-7 · Parchear lo urgente sin que nadie lo pida, y lo demás cuando convenga</h3>
+  <div class="kv">
+    <b>Actor</b><span>Cualquier perfil; sobre todo Blue Team y GRC</span>
+    <b>Pasos</b><span>Nada: al abrir la app (o cada cierto tiempo) se comprueban las actualizaciones. En la pestaña <b>Actualizaciones</b> revisa las normales, que ya están descargadas, y pulsa <i>Instalar seleccionadas</i> o <i>Posponer</i></span>
+    <b>Resultado</b><span>Las <b>críticas</b> (notas con CVE o fallo de seguridad, o producto en CISA KEV en los últimos 90 días) se instalan solas y en silencio; las normales esperan con sus notas de la versión. Nada se instala sin verificar huella o firma</span>
+  </div>
+  <h3>CO-8 · Valorar un CVE en un minuto</h3>
+  <div class="kv">
+    <b>Actor</b><span>SOC, gestión de vulnerabilidades, auditoría</span>
+    <b>Pasos</b><span>Pestaña <b>Vulnerabilidades y parches</b> → escribe <code>CVE-2024-3094</code> y pulsa Intro</span>
+    <b>Resultado</b><span>Descripción, CVSS, CWE, si está en CISA KEV (explotada activamente) y la probabilidad EPSS; accesos directos a MITRE, NVD, OSV, GitHub Advisory, Exploit-DB, MSRC, INCIBE-CERT y CCN-CERT con la búsqueda ya hecha</span>
+  </div>
+  <h3>CO-9 · ¿Tiene vulnerabilidades lo que tengo instalado?</h3>
+  <div class="kv">
+    <b>Pasos</b><span>Misma pestaña → <b>Analizar lo instalado y el kit</b></span>
+    <b>Resultado</b><span>Cada herramienta con CPE conocido (38) se coteja con NVD por su versión; se marcan las que están en KEV y las que tienen actualización pendiente. Con <code>NVD_API_KEY</code> va unas diez veces más rápido</span>
+  </div>
+  <h3>CO-10 · ¿Tiene este equipo la KB de este mes?</h3>
+  <div class="kv">
+    <b>Pasos</b><span>Misma pestaña → escribe <code>KB5034441</code> → <b>Comprobar KB</b>; o abre Windows Update desde el botón</span>
+    <b>Resultado</b><span>Instalada (con fecha) o no; enlace al Catálogo de Microsoft Update y a la guía de MSRC para descargarla</span>
+  </div>
+  <h3>CO-11 · Analizar un equipo comprometido sin arrancar su Windows</h3>
+  <div class="kv">
+    <b>Actor</b><span>Respuesta a incidentes, forense</span>
+    <b>Pasos</b><span>En la pestaña Kit, <b>Crear USB de Windows PE</b> (o <b>Kali Live</b> para un entorno Linux con persistencia). Arranca el equipo sospechoso desde la memoria</span>
+    <b>Resultado</b><span>Windows PE arranca con los discos internos <b>desconectados</b>; el menú permite conectarlos en solo lectura, desbloquear BitLocker con la clave de recuperación, calcular huellas y anotar todo en <code>Evidencias\</code>. Kali Live se verifica con GPG y SHA-256 y la escritura se comprueba leyéndola de vuelta</span>
+  </div>
+  <h3>CO-12 · Un Kali completo para el trabajo, y limpio al acabar</h3>
+  <div class="kv">
+    <b>Actor</b><span>Pentesting, formación, OSINT avanzado</span>
+    <b>Pasos</b><span>Máquinas virtuales → elegir VirtualBox (si vas a usar un adaptador Wi-Fi USB) o Hyper-V → <b>Levantar Kali Linux</b>. Cambiar la contraseña con <code>passwd</code> y conectar la red. Trabajar guardando los resultados en la carpeta compartida <code>resultados</code>; las evidencias del caso, en <code>evidencias</code> (solo lectura). Al terminar, apagar y <b>Volver a limpia</b></span>
+    <b>Resultado</b><span>Entorno Kali completo, aislado del equipo, sin red hasta proteger la cuenta, con los resultados en el equipo con su huella y registro de custodia, y la máquina de vuelta a su estado original para el siguiente trabajo</span>
+  </div>
+  <h3>CO-13 · Defender ha parado la versión nueva de una herramienta</h3>
+  <div class="kv">
+    <b>Actor</b><span>Cualquiera que use herramientas de seguridad</span>
+    <b>Pasos</b><span>Seguridad → <b>Verificar descarga</b> → arrastrar el archivo (o pegar su huella publicada). Revisar huella, firma, análisis de Defender, detecciones previas y reputación en VirusTotal</span>
+    <b>Resultado</b><span>Saber si el archivo es el publicado por el fabricante. Si lo es y confías en él, decides tú: enviar el falso positivo a Microsoft o restaurarlo desde Seguridad de Windows. Eureka_CyberKit no desactiva Defender ni añade exclusiones</span>
+  </div>
+  <h3>CO-14 · Algo ha fallado y no sé por qué</h3>
+  <div class="kv">
+    <b>Actor</b><span>Cualquiera</span>
+    <b>Pasos</b><span>Seleccionar la herramienta → <b>ⓘ Por qué ha fallado</b> → leer causa y solución; si no basta, <b>Preguntar a la IA</b></span>
+    <b>Resultado</b><span>Explicación y solución, con el paso exacto en que falló el instalador; informe sin datos personales listo para pegar en una IA</span>
+  </div>
+</section>
+<section id="verificacion">
+  <h2>Estado de verificación de cada caso</h2>
+  <p>Cómo se ha comprobado cada caso hasta el 20/11/2026 (detalle en la <a href="Bitacora-simulacion.html">bitácora de pruebas</a>). <span class="st ok">Real</span> = ejecutado de verdad; <span class="st wa">Parcial</span> = la parte de descarga o lectura es real y la instalación se ha simulado; <span class="st si">Simulado</span> = recorrido completo en modo simulación (mismos comandos, versiones y archivos que en uso real, sin ejecutarlos).</p>
+  <table>
+    <tr><th>Caso</th><th>Estado</th><th>Cómo</th></tr>
+    <tr><td>BT-1 Sysmon con configuración</td><td><span class="st si">Simulado</span></td><td>Configuración de referencia descargada y validada en las pruebas; servicio no instalado para no cambiar el equipo</td></tr>
+    <tr><td>BT-2 Triaje de registros</td><td><span class="st ok">Real</span></td><td>Hayabusa y Chainsaw descargados con SHA-256 verificada (también dentro del Sandbox)</td></tr>
+    <tr><td>BT-3 Forense en Kali</td><td><span class="st wa">Parcial</span></td><td>WSL y Kali instalados de verdad; el paquete forense se ha validado con apt (sin instalar, 5 GB) tras quitar zeek, que estaba roto</td></tr>
+    <tr><td>RT-1 Puesto de pentesting</td><td><span class="st wa">Parcial</span></td><td>WSL y Kali reales; el paquete de pentesting validado con apt (sin instalar, 8,4 GB); instaladores de Windows simulados</td></tr>
+    <tr><td>RT-2 Laboratorio de formación</td><td><span class="st wa">Parcial</span></td><td>Kali real y terminal disponible; OpenVPN y el paquete de pentesting sin instalar</td></tr>
+    <tr><td>RT-3 Auditoría web</td><td><span class="st wa">Parcial</span></td><td>ffuf descargado de verdad; Burp, ZAP y el resto simulados</td></tr>
+    <tr><td>MA-1 Adjunto sospechoso en laboratorio</td><td><span class="st wa">Parcial</span></td><td>Windows Sandbox activado y funcionando; el .wsb del laboratorio sin red se genera y valida, pero no se ha abierto con una muestra</td></tr>
+    <tr><td>MA-2 Triaje estático</td><td><span class="st wa">Parcial</span></td><td>PE-sieve descargado de verdad; Ghidra (543 MB) y los formatos 7z/tar.gz/gz probados en descargas reales anteriores</td></tr>
+    <tr><td>MA-3 Documentos y ELF en Kali</td><td><span class="st wa">Parcial</span></td><td>Kali real; el paquete de malware validado con apt (sin instalar, 7,1 GB)</td></tr>
+    <tr><td>GR-1 Evidencias de bastionado</td><td><span class="st wa">Parcial</span></td><td>LGPO y HardeningKitty descargados de verdad; Policy Analyzer simulado; no ejecutados</td></tr>
+    <tr><td>GR-2 AD y Microsoft 365</td><td><span class="st wa">Parcial</span></td><td>Locksmith guardado de verdad con Save-Module; PingCastle y Maester simulados</td></tr>
+    <tr><td>GR-3 Vulnerabilidades e inventario</td><td><span class="st wa">Parcial</span></td><td>«Kali: auditoría» instalado de verdad (Lynis, OpenSCAP, Trivy, gitleaks, TruffleHog, testssl, Nmap responden); Nessus y Syft para Windows simulados</td></tr>
+    <tr><td>OS-1 Puesto de investigación</td><td><span class="st si">Simulado</span></td><td>Perfil de Firefox OSINT en simulación</td></tr>
+    <tr><td>OS-2 Documentar hallazgos</td><td><span class="st wa">Parcial</span></td><td>yt-dlp descargado de verdad; cuaderno de Obsidian simulado</td></tr>
+    <tr><td>OS-3 Reconocimiento en Kali</td><td><span class="st ok">Real</span></td><td>«Kali: OSINT» instalado de verdad en 176 s; las 18 herramientas responden (theHarvester, SpiderFoot, Recon-ng, Sherlock, Amass, dnstwist…)</td></tr>
+    <tr><td>HO-1 Revisión de seguridad</td><td><span class="st ok">Real</span></td><td>Ejecutada de verdad (solo lectura): 11 comprobaciones e informe</td></tr>
+    <tr><td>HO-2 Proteger las cuentas</td><td><span class="st si">Simulado</span></td><td>Bitwarden, Ente Auth y UniGetUI en simulación</td></tr>
+    <tr><td>HO-3 Segunda opinión antivirus</td><td><span class="st wa">Parcial</span></td><td>AdwCleaner descargado de verdad (firmado por Malwarebytes); no ejecutado</td></tr>
+    <tr><td>CO-1 USB de respuesta</td><td><span class="st ok">Real</span></td><td>Kit con inventario, firmas, huellas e INDICE.html</td></tr>
+    <tr><td>CO-2 Actualización automática</td><td><span class="st ok">Real</span></td><td>Wireshark 4.6.9 → 4.6.10 actualizado solo al abrir la app; cuenta atrás probada con cola simulada</td></tr>
+    <tr><td>CO-3 Simular antes de cambiar</td><td><span class="st ok">Real</span></td><td>Toda la simulación de los seis perfiles</td></tr>
+    <tr><td>CO-4 Automatizar por consola</td><td><span class="st ok">Real</span></td><td>Usada en las simulaciones y en la prueba del Sandbox</td></tr>
+    <tr><td>CO-5 Sesión temporal</td><td><span class="st ok">Real</span></td><td>Instalación y desinstalación reales en Windows Sandbox (por consola; el aviso al cerrar la ventana se ha revisado pero no ejecutado)</td></tr>
+    <tr><td>CO-6 Windows desechable</td><td><span class="st ok">Real</span></td><td>Sandbox abierto con la app dentro y winget preparado</td></tr>
+    <tr><td>CO-7 Parchear lo urgente</td><td><span class="st wa">Parcial</span></td><td>Clasificación crítica/normal, cola, posponer y quitar probados por las pruebas automáticas; actualización automática real (Wireshark) en CO-2. La descarga previa de una actualización normal no se ha repetido en un equipo con versiones antiguas</td></tr>
+    <tr><td>CO-8 Valorar un CVE</td><td><span class="st ok">Real</span></td><td>Ficha de CVE-2024-3094 consultada de verdad: NVD (CRITICAL, texto con tildes), EPSS &gt; 0,5 y catálogo KEV de CISA (más de 1000 entradas)</td></tr>
+    <tr><td>CO-9 Vulnerabilidades de lo instalado</td><td><span class="st ok">Real</span></td><td>Los 38 CPE del catálogo tienen formato válido; consulta real a NVD por versión (7-Zip 24.08 devuelve sus CVE)</td></tr>
+    <tr><td>CO-10 ¿Tiene la KB?</td><td><span class="st ok">Real</span></td><td>Lectura de las KB instaladas en el equipo de desarrollo (solo lectura, 4 parches con fecha y tipo)</td></tr>
+    <tr><td>CO-11 Equipo comprometido sin arrancar su Windows</td><td><span class="st wa">Parcial</span></td><td>Salvaguardas de los discos probadas de verdad; la generación de Windows PE no se puede probar en Windows Sandbox (se cierra al desmontar la imagen con DISM) y queda pendiente en Hyper-V, igual que el arranque en un equipo físico (ver <a href="Informe-de-pruebas.html">informe de pruebas</a>)</td></tr>
+    <tr><td>CO-12 Kali completo y limpio</td><td><span class="st ok">Real</span></td><td>Con VirtualBox: imagen verificada (GPG + SHA-256), creada sin red, con carpetas compartidas e instantánea, arrancada hasta el inicio de sesión de Kali, vuelta a limpia, red conectada y borrada; desde la app y dos veces seguidas con caché. Hyper-V: pendiente del reinicio del equipo</td></tr>
+    <tr><td>CO-13 Verificar una descarga</td><td><span class="st ok">Real</span></td><td>Chainsaw, Hayabusa y notepad.exe con Defender; huella falsa rechazada; consola y pruebas automáticas</td></tr>
+    <tr><td>CO-14 Por qué ha fallado</td><td><span class="st ok">Real</span></td><td>Error real provocado (kit en una unidad inexistente): ventana con causa, solución, datos técnicos e informe para la IA</td></tr>
+  </table>
+  <p class="note">Pendiente para la siguiente ronda: instalar, si se decide, los paquetes de Kali de pentesting, malware y forense, y ejecutar las configuraciones automáticas (Sysmon, Firefox OSINT, Obsidian, laboratorio) dentro de Windows Sandbox.</p>
+</section>
+</main>
+</body>
+</html>

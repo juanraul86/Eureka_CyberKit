@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual de uso e instalación · Eureka_CyberKit</title>
+<meta name="description" content="Manual de Eureka_CyberKit: requisitos, instalación portable o con instalador, primer uso, instalar y descargar herramientas, Kali en WSL, sesión temporal, Windows Sandbox, actualizaciones, consola y solución de problemas.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Manual de uso e instalación</h1>
+  <p>Eureka_CyberKit 1.5.0 · para cualquier persona, sin conocimientos previos</p>
+  <nav><a href="index.html">Inicio</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-simulacion.html">Bitácora de pruebas</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Contenido</h2>
+  <ol class="toc">
+    <li><a href="#que-es">Qué es Eureka_CyberKit</a></li>
+    <li><a href="#requisitos">Requisitos</a></li>
+    <li><a href="#instalar">Instalación (portable o instalada)</a></li>
+    <li><a href="#primer-uso">Primer uso: elegir perfil</a></li>
+    <li><a href="#ventana">La ventana, zona a zona</a></li>
+    <li><a href="#instalar-herr">Instalar herramientas en el equipo</a></li>
+    <li><a href="#portable">Kit portable (USB o carpeta)</a></li>
+    <li><a href="#automaticas">Configuraciones automáticas</a></li>
+    <li><a href="#kali">Kali Linux en WSL</a></li>
+    <li><a href="#temporal">Sesión temporal</a></li>
+    <li><a href="#sandbox">Abrir en Sandbox</a></li>
+    <li><a href="#actualizar">Actualizaciones</a></li>
+    <li><a href="#vulns">Vulnerabilidades y parches</a></li>
+    <li><a href="#usb">USB de arranque (Windows PE y Kali Live)</a></li>
+    <li><a href="#maquinas">Máquinas virtuales de laboratorio</a></li>
+    <li><a href="#verificar">Verificar una descarga y entender un error</a></li>
+    <li><a href="#paralelo">Varias tareas a la vez</a></li>
+    <li><a href="#consola">Uso por consola</a></li>
+    <li><a href="#desinstalar">Desinstalar Eureka_CyberKit</a></li>
+    <li><a href="#datos">Dónde guarda las cosas y privacidad</a></li>
+    <li><a href="#problemas">Solución de problemas</a></li>
+  </ol>
+  <p class="note">Uso responsable: muchas herramientas sirven para atacar además de defender. Úsalas solo en equipos propios, laboratorios o con autorización por escrito. En España, entrar o interceptar sistemas ajenos sin permiso es delito (arts. 197 bis, 197 ter y 264 del Código Penal).</p>
+</section>
+
+<section id="que-es">
+  <h2>1. Qué es Eureka_CyberKit</h2>
+  <p>Un recopilatorio de <b>134 herramientas de ciberseguridad para Windows</b> agrupadas en <b>6 perfiles</b>: Blue Team / SOC, Red Team / pentesting, análisis de malware, vulnerabilidades y cumplimiento (GRC), OSINT y usuario doméstico. Para cada herramienta puedes:</p>
+  <ul>
+    <li><b>Instalarla</b> en el equipo (con winget, Microsoft Store, PowerShell Gallery, una función de Windows o dentro de Kali Linux).</li>
+    <li><b>Descargarla en versión portable</b> a una carpeta o USB, sin instalar nada.</li>
+  </ul>
+  <p>Además aplica por ti los consejos de cada perfil (Sysmon configurado, laboratorio aislado, Kali con sus herramientas, navegador para investigar, revisión de seguridad…), mantiene todo actualizado y permite instalar de forma <b>temporal</b> o dentro de un <b>Windows desechable</b>.</p>
+</section>
+
+<section id="requisitos">
+  <h2>2. Requisitos</h2>
+  <table>
+    <tr><th>Para…</th><th>Necesitas</th></tr>
+    <tr><td>Usar la aplicación</td><td>Windows 10 u 11 (64 bits). No necesita administrador ni instalar nada previo</td></tr>
+    <tr><td>Instalar herramientas</td><td><b>winget</b> («Instalador de aplicación» de Microsoft Store; viene con Windows 11) e Internet. Cada instalador puede pedir permiso de administrador</td></tr>
+    <tr><td>Kit portable</td><td>Internet y espacio en la carpeta o USB (de pocos MB a varios GB según el perfil)</td></tr>
+    <tr><td>Kali Linux (WSL)</td><td>Virtualización activada (Administrador de tareas › Rendimiento › CPU › «Virtualización: Habilitado»), permiso de administrador la primera vez y espacio: 1-8 GB por paquete de herramientas</td></tr>
+    <tr><td>Consultar vulnerabilidades</td><td>Internet (NVD del NIST, CISA KEV y FIRST EPSS). Solo se envían nombre de producto y versión. Opcional: una clave gratuita de NVD en la variable <code>NVD_API_KEY</code> para ir más rápido</td></tr>
+    <tr><td>USB de arranque</td><td>Una memoria USB de 8 GB (Windows PE) o 16 GB (Kali Live con persistencia), permiso de administrador e Internet. Windows PE necesita además el Windows ADK (el asistente lo instala); la persistencia de Kali, Kali en WSL</td></tr>
+    <tr><td>Windows Sandbox y laboratorio aislado</td><td>Windows 10/11 <b>Pro, Enterprise o Education</b>, virtualización activada y un reinicio tras activarlo</td></tr>
+  </table>
+</section>
+
+<section id="instalar">
+  <h2>3. Instalación</h2>
+  <p>Elige una de las tres formas; las tres son la misma aplicación. Cada versión tiene su guía: <a href="Version-Instalable.html">instalable</a>, <a href="Version-Portable.html">portable</a>, <a href="Version-USB-WindowsPE.html">USB Windows PE</a> y <a href="Version-USB-KaliLive.html">USB Kali Live</a>.</p>
+  <h3>A · Versión portable (sin instalar)</h3>
+  <ol>
+    <li>Copia <code>Eureka_CyberKit_Portable.exe</code> donde quieras (Escritorio, USB…).</li>
+    <li>Doble clic. Tus preferencias, registros y el kit se guardan junto al .exe, en <code>Eureka_CyberKit_Datos</code>.</li>
+  </ol>
+  <h3>B · Versión instalada</h3>
+  <ol>
+    <li>Ejecuta <code>Eureka_CyberKit_Setup.exe</code>. No pide administrador: se instala solo para tu usuario en <code>%LOCALAPPDATA%\Programs\Eureka_CyberKit</code>.</li>
+    <li>Confirma y elige si quieres acceso directo en el escritorio. Queda en el menú Inicio y en <i>Configuración › Aplicaciones</i>.</li>
+    <li>Instalación desatendida: <code>Eureka_CyberKit_Setup.exe /silencioso /escritorio</code>.</li>
+  </ol>
+  <h3>C · Desde la carpeta</h3>
+  <ol>
+    <li>Descomprime <code>Eureka_CyberKit.zip</code>.</li>
+    <li>Abre <code>Eureka_CyberKit.cmd</code> (funciona siempre) o <code>Eureka_CyberKit.exe</code> (comprueba antes que ningún archivo del programa se haya modificado).</li>
+  </ol>
+  <p class="note">Si Windows muestra «Windows protegió su PC» (SmartScreen) o Smart App Control bloquea el .exe, es porque el ejecutable aún no está firmado digitalmente. Comprueba la huella SHA-256 con la del archivo <code>MANIFIESTO</code> y, si coincide, usa «Más información › Ejecutar de todas formas» o la opción C con <code>Eureka_CyberKit.cmd</code>.</p>
+</section>
+
+<section id="primer-uso">
+  <h2>4. Primer uso: elegir perfil</h2>
+  <img src="img/01-bienvenida.png" alt="Pantalla inicial: ¿Qué perfil vas a usar?">
+  <ol>
+    <li>Al abrirlo aparece <b>«¿Qué perfil vas a usar?»</b>. Despliega el selector y lee la descripción de cada perfil.</li>
+    <li>Debajo verás lo que se preparará: configuraciones automáticas y herramientas recomendadas.</li>
+    <li>Pulsa <b>Continuar con este perfil</b>: se marcan sus recomendadas (★). <b>No se instala nada todavía.</b></li>
+    <li>Desmarca «Preguntar al iniciar» si no quieres ver esta pantalla cada vez; puedes volver con <b>Cambiar de perfil…</b> en el menú.</li>
+  </ol>
+</section>
+
+<section id="ventana">
+  <h2>5. La ventana, zona a zona</h2>
+  <img src="img/02-herramientas.png" alt="Vista de herramientas de un perfil">
+  <table>
+    <tr><th>Zona</th><th>Qué hace</th></tr>
+    <tr><td>Cabecera</td><td><b>Abrir en Sandbox</b>, <b>Carpeta de datos</b> y <b>Tema</b> (sistema, claro u oscuro)</td></tr>
+    <tr><td>Menú lateral</td><td>Cambiar de perfil, «Mi perfil» (solo el perfil de la sesión, o tu selección personalizada), todas las herramientas, el kit portable y la ayuda</td></tr>
+    <tr><td>Consejo del perfil</td><td>Recuadro azul con lo que Eureka_CyberKit deja montado para ese perfil</td></tr>
+    <tr><td>Buscador y filtros</td><td>Buscar por nombre o descripción; filtrar por categoría o por tipo (instalables, portables, pendientes, ofensivas ⚠)</td></tr>
+    <tr><td>Tabla</td><td>Casilla para marcar, ★ recomendada, tipo de instalación y de portable, <b>estado</b> (instalada, en el kit, temporal, actualizando…) y ⚠ si es ofensiva</td></tr>
+    <tr><td>Ficha (derecha)</td><td>Qué hace, licencia, cómo se instala y descarga, requisitos, avisos y botones: Web oficial, Abrir, Instalar, Portable, Desinstalar</td></tr>
+    <tr><td>Panel de acción</td><td>Modo (instalar o portable), carpeta del kit, «Solo simular», «Sesión temporal», «Actualizar automáticamente al iniciar» y el botón principal</td></tr>
+    <tr><td>Registro</td><td>Lo que va pasando, línea a línea, con la cuenta atrás de cada paso</td></tr>
+    <tr><td>Barra de estado</td><td>Resumen, actualizaciones en curso con su tiempo y número de instalaciones temporales</td></tr>
+  </table>
+</section>
+
+<section id="instalar-herr">
+  <h2>6. Instalar herramientas en el equipo</h2>
+  <ol>
+    <li>Marca las herramientas (o «Marcar recomendadas ★»).</li>
+    <li>Deja seleccionado <b>Instalar en este equipo</b>.</li>
+    <li>Opcional: marca <b>Solo simular</b> para ver qué haría sin cambiar nada.</li>
+    <li>Pulsa <b>Instalar N seleccionada(s)</b> y confirma. Si hay herramientas ofensivas te pedirá confirmar que tienes autorización.</li>
+    <li>Acepta los avisos de administrador de Windows que aparezcan. Sigue el avance en el registro y en la barra (con el tiempo que queda).</li>
+  </ol>
+  <ul>
+    <li>Las dependencias se añaden solas (por ejemplo, Java antes que Ghidra, WSL antes que Kali).</li>
+    <li>Lo que no tiene instalador se descarga como portable en la carpeta del kit.</li>
+    <li>Lo que requiere registro (KAPE, Metasploit, MISP…) se abre en su web al terminar.</li>
+    <li>Para quitar una herramienta: selecciónala y pulsa <b>Desinstalar</b> en su ficha.</li>
+  </ul>
+</section>
+
+<section id="portable">
+  <h2>7. Kit portable (USB o carpeta)</h2>
+  <ol>
+    <li>Elige <b>Descargar versión portable en la carpeta</b> y pulsa <b>Examinar…</b> para escoger la carpeta o el USB.</li>
+    <li>Marca las herramientas y pulsa <b>Descargar</b>. Se baja la última versión oficial y, cuando el origen publica la huella SHA-256, se verifica.</li>
+    <li>En <b>Kit portable descargado</b> (menú) verás cada herramienta con versión, firma digital y tamaño. Botones: abrir, abrir su carpeta, actualizar una o todas, abrir <code>INDICE.html</code> o quitarla.</li>
+  </ol>
+  <img src="img/03-kit.png" alt="Vista del kit portable">
+  <p class="tip">Copia también <code>Eureka_CyberKit_Portable.exe</code> al USB: así tendrás la aplicación y el kit juntos en cualquier equipo.</p>
+</section>
+
+<section id="automaticas">
+  <h2>8. Configuraciones automáticas</h2>
+  <p>Aparecen como herramientas de la categoría <i>Configuraciones automáticas</i> o <i>Kali Linux (WSL)</i> y se aplican al pulsar Instalar.</p>
+  <table>
+    <tr><th>Configuración</th><th>Qué hace y cómo se usa</th></tr>
+    <tr><td>Sysmon con configuración de referencia</td><td>Deja Sysmon registrando procesos, red y cambios. «Abrir» lleva al Visor de eventos (Microsoft › Windows › Sysmon › Operational). Pide administrador.</td></tr>
+    <tr><td>Laboratorio de análisis aislado</td><td>Crea en el escritorio «Laboratorio de análisis (aislado)»: un Windows desechable sin red ni portapapeles. Copia las muestras en la carpeta <i>Muestras</i> (aparecen en <code>C:\Muestras</code>) y tu kit está en <code>C:\Kit</code>, ambos en solo lectura.</td></tr>
+    <tr><td>Firefox para investigación</td><td>Acceso directo «Firefox OSINT (investigación)» con un perfil separado y protegido. No inicies sesión en él con tus cuentas personales.</td></tr>
+    <tr><td>Cuaderno de investigación</td><td>Carpeta <i>Documentos › Investigaciones OSINT</i>. En Obsidian: «Abrir carpeta como bóveda» y usa las plantillas Caso y Hallazgo.</td></tr>
+    <tr><td>Revisión de seguridad del equipo</td><td>Botón «Revisar ahora». Genera un informe con lo que está bien y lo que conviene mejorar, con un enlace a cada ajuste. No cambia nada.</td></tr>
+  </table>
+</section>
+
+<section id="kali">
+  <h2>9. Kali Linux en WSL</h2>
+  <ol>
+    <li>Instala <b>Kali Linux (WSL)</b> o cualquier paquete «Kali: …» (WSL y Kali se añaden solos). La primera vez Windows pide permiso de administrador; en algunos equipos, reiniciar.</li>
+    <li>Los paquetes por perfil: pentesting (8,4 GB en disco), malware e ingeniería inversa (7,1 GB), forense (5,0 GB), OSINT (3,4 GB) y auditoría (≈0,5 GB). Comparten partes, así que juntos ocupan menos.</li>
+    <li>Abre Kali con <b>Abrir</b> en su ficha o desde el menú Inicio. <b>La primera vez te pedirá crear un usuario y contraseña de Linux.</b></li>
+    <li>Ejemplos: <code>theHarvester -d ejemplo.com -b crtsh</code>, <code>lynis audit system</code>, <code>msfconsole</code>. Algunos comandos cambian de nombre en Kali: <code>testssl</code> (testssl.sh), <code>certipy-ad</code> (Certipy), <code>sigma-cli</code>, <code>nxc</code> (NetExec), <code>r2</code> (radare2).</li>
+    <li>Con todos los paquetes, Kali ocupa unos 19 GB.</li>
+    <li>Kali se actualiza con <b>Actualizar lo instalado</b> (no al iniciar, porque puede tardar).</li>
+  </ol>
+</section>
+
+<section id="temporal">
+  <h2>10. Sesión temporal</h2>
+  <ol>
+    <li>Marca <b>Sesión temporal (se desinstala al cerrar)</b> y pulsa Instalar.</li>
+    <li>Lo que se instale y no tuvieras antes aparece como «temporal» y la barra de estado indica cuántas hay.</li>
+    <li>Al cerrar Eureka_CyberKit eliges: <b>Sí</b> (quitarlas y cerrar, con barra y tiempo restante), <b>No</b> (conservarlas) o <b>Cancelar</b>.</li>
+    <li>Si el programa se cerró de golpe, te lo ofrecerá al abrirlo otra vez.</li>
+  </ol>
+  <p class="tip"><b>Desinstalación silenciosa.</b> Al quitar una herramienta (temporal o con el botón Desinstalar) Eureka_CyberKit no abre su asistente: lee en el registro de Windows cómo se instaló y usa el modo silencioso de su instalador (MSI, Inno Setup, NSIS, WiX/Burn, install4j o el que declara el fabricante). Solo si no hay ninguno recurre a winget en modo silencioso.</p>
+  <p class="tip"><b>Nunca te pedirá nada sin que tú lo hayas pedido.</b> En las desinstalaciones automáticas (sesión temporal, limpieza al cerrar, consola) no se abre ninguna ventana: un vigilante cierra al momento cualquier asistente de desinstalación que aparezca y, si un programa no tiene forma silenciosa de quitarse, se deja instalado y se te avisa para que lo quites tú. Solo cuando pulsas <b>Desinstalar</b> en la ficha de una herramienta se permite, como último recurso, que se abra su propio asistente.</p>
+  <p class="tip"><b>Ves cómo avanza.</b> Aunque no haya ventana, la barra de progreso muestra «Desinstalando <i>programa</i> · NN %». El porcentaje es una estimación según lo que tardó esa desinstalación otras veces: se para en el 95 % si el programa tarda más de lo previsto y llega al 100 % solo cuando ha terminado de verdad. La barra general avanza a la vez, herramienta a herramienta.</p>
+  <p class="note">WSL, Kali, las funciones de Windows y las configuraciones automáticas no pueden ser temporales; se avisa antes de instalar.</p>
+</section>
+
+<section id="sandbox">
+  <h2>11. Abrir en Sandbox</h2>
+  <ol>
+    <li>Necesitas el <b>Espacio aislado de Windows</b> activado (búscalo en «Todas las herramientas» e instálalo; reinicia).</li>
+    <li>Pulsa <b>Abrir en Sandbox</b>. Se abre un Windows nuevo con Eureka_CyberKit dentro; la primera vez prepara winget (≈40 s).</li>
+    <li>Instala o prueba lo que quieras. Guarda informes en <code>C:\Intercambio</code>: es la carpeta <i>Sandbox-intercambio</i> de tu equipo.</li>
+    <li>Al cerrar la ventana del Sandbox desaparece todo. Solo puede haber un Sandbox abierto a la vez.</li>
+  </ol>
+</section>
+
+<section id="actualizar">
+  <h2>12. Actualizaciones</h2>
+  <p>Con <b>Actualizar automáticamente al iniciar</b> marcado, al abrir se buscan versiones nuevas de lo instalado (winget) y del kit portable. Cada una se clasifica:</p>
+  <table>
+    <tr><th>Tipo</th><th>Cuándo</th><th>Qué hace Eureka_CyberKit</th></tr>
+    <tr><td><span class="st ko">⚠ Crítica</span></td><td>Las notas de la versión citan un CVE o un fallo de seguridad, o el producto tiene vulnerabilidades añadidas al catálogo KEV de CISA en los últimos 90 días</td><td>La instala sola, sin preguntar, en segundo plano</td></tr>
+    <tr><td><span class="st si">Normal</span></td><td>El resto (mejoras y correcciones)</td><td>La <b>descarga</b> y la deja esperando en la pestaña <b>Actualizaciones</b> hasta que decidas</td></tr>
+  </table>
+  <h3>La pestaña Actualizaciones</h3>
+  <img src="img/04-actualizaciones.png" alt="Pestaña Actualizaciones con una actualización crítica, una descargada en espera y una pospuesta" loading="lazy">
+  <ol>
+    <li>El menú indica cuántas hay esperando, por ejemplo <b>Actualizaciones (2)</b>.</li>
+    <li>Cada fila muestra versión actual y nueva, prioridad, motivo, estado (<i>Descargada</i>, <i>Pospuesta</i>, <i>Crítica: se instala sola</i>, <i>Error</i>) y tamaño. Al seleccionarla ves las notas de la versión.</li>
+    <li><b>Instalar seleccionadas</b> o <b>Instalar todas las descargadas</b>: instala desde la descarga ya verificada, en silencio (sin ventanas de «Siguiente»).</li>
+    <li><b>Posponer</b> la deja para otro momento; <b>Buscar ahora</b> repite la búsqueda aunque la automática esté desactivada.</li>
+  </ol>
+  <h3>Si una herramienta se está actualizando</h3>
+  <p>La columna de estado muestra <b>«Actualizando · queda X»</b> o <b>«En cola · libre en X»</b>. Si intentas usarla, te dice cuánto falta y a qué hora estará libre; si está en cola, puedes usarla ya y dejar su actualización para otra vez. <b>Actualizar lo instalado</b> fuerza la actualización de todo, incluido Kali.</p>
+</section>
+
+<section id="vulns">
+  <h2>12 bis. Vulnerabilidades y parches</h2>
+  <p>Menú <b>SEGURIDAD › Vulnerabilidades y parches</b>.</p>
+  <h3>Buscar</h3>
+  <ul>
+    <li>Escribe un <b>CVE</b> (p. ej. <code>CVE-2024-3094</code>) y pulsa <b>Consultar</b>: verás gravedad CVSS, si se explota activamente (CISA KEV), la probabilidad de explotación en 30 días (EPSS), la debilidad (CWE), la descripción y las referencias.</li>
+    <li>Con cualquier texto (CVE, KB, CWE o producto), los botones abren la búsqueda hecha en <b>MITRE CVE, NVD, CISA KEV, FIRST EPSS, OSV, GitHub Advisory, Exploit-DB, MSRC, Catálogo de Microsoft Update, MITRE CWE, ATT&amp;CK, CAPEC, INCIBE-CERT y CCN-CERT</b>.</li>
+  </ul>
+  <img src="img/05-vulnerabilidades.png" alt="Ficha de CVE-2024-3094 con gravedad, KEV, EPSS, CWE y referencias, y botones de los repositorios" loading="lazy">
+  <h3>Tu equipo y tu kit</h3>
+  <p><b>Analizar ahora</b> cruza la versión exacta de cada herramienta instalada o del kit (38 productos con identificador CPE verificado) con NVD y KEV. El veredicto dice si debes actualizar ya (explotada activamente), actualizar (vulnerabilidades publicadas) o si no hay nada publicado para esa versión. Si tienes Kali en WSL, indica también cuántos paquetes tiene pendientes de actualizar.</p>
+  <img src="img/06-vulnerabilidades-revision.png" alt="Resultado de un análisis (datos de ejemplo) y lista de KB instaladas" loading="lazy">
+  <p class="mu">Captura con datos de ejemplo en el análisis; la lista de KB es real.</p>
+  <h3>Parches de Windows (KB)</h3>
+  <p>Lista las actualizaciones de Windows instaladas. Escribe una KB (<code>KB5034441</code> o solo el número) para saber si está instalada y abrirla en el Catálogo de Microsoft Update. <b>Abrir Windows Update</b> lleva a la configuración de Windows.</p>
+</section>
+
+<section id="usb">
+  <h2>12 ter. USB de arranque (Windows PE y Kali Live)</h2>
+  <p>En <b>Kit portable descargado</b> hay dos botones que abren el asistente correspondiente en una consola de administrador. Antes de borrar nada te enseñan <b>solo las memorias USB</b> y te piden el número del disco y escribir <b>BORRAR</b>; los discos internos nunca se ofrecen.</p>
+  <img src="img/07-kit-usb.png" alt="Vista Kit portable con los botones USB de arranque Windows PE y Kali Live" loading="lazy">
+  <table>
+    <tr><th></th><th>Windows PE</th><th>Kali Live</th></tr>
+    <tr><td>Sirve para</td><td>Revisar un Windows sin arrancarlo: discos internos desconectados, solo lectura, BitLocker, huellas y registro de custodia</td><td>Pentesting y forense con herramientas de Linux; persistencia de tus cambios</td></tr>
+    <tr><td>De dónde sale</td><td>Se genera en tu equipo con el Windows ADK de Microsoft</td><td>ISO oficial de Kali, verificada con SHA-256 y firma GPG</td></tr>
+    <tr><td>Memoria</td><td>8 GB o más</td><td>16 GB recomendados</td></tr>
+    <tr><td>Guía completa</td><td><a href="Version-USB-WindowsPE.html">USB Windows PE</a></td><td><a href="Version-USB-KaliLive.html">USB Kali Live</a></td></tr>
+  </table>
+</section>
+<section id="maquinas">
+  <h2>12 quater. Máquinas virtuales de laboratorio</h2>
+  <p>En <b>Mi kit → Máquinas virtuales</b>, el botón <b>⚠ Levantar Kali Linux</b> hace todo esto:</p>
+  <ol>
+    <li>Descarga la imagen oficial de Kali para el motor elegido (unos 3-4 GB, se puede reanudar).</li>
+    <li>La verifica: firma GPG del índice de Kali y huella SHA-256 del archivo.</li>
+    <li>Crea la máquina y la arranca.</li>
+  </ol>
+  <table>
+    <tr><th></th><th>VirtualBox</th><th>Hyper-V</th></tr>
+    <tr><td>Ventaja</td><td>Permite pasar memorias y adaptadores USB a la máquina (Wi-Fi en modo monitor) y carpetas compartidas</td><td>Integrado en Windows Pro, aislamiento e instantáneas nativas</td></tr>
+    <tr><td>Requisitos</td><td>VirtualBox instalado. Con la seguridad basada en virtualización de Windows activa, va más lento</td><td>Característica Hyper-V activada (pide reinicio) y abrir Eureka_CyberKit como administrador</td></tr>
+  </table>
+  <ul>
+    <li><b>Red desconectada al nacer.</b> Entra con <code>kali</code> / <code>kali</code>, cambia la contraseña con <code>passwd</code> y pulsa <b>Ya cambié la contraseña: conectar red</b>.</li>
+    <li><b>Volver a limpia.</b> Con la máquina apagada, descarta todo lo hecho dentro desde que se creó. Úsalo al terminar cada trabajo.</li>
+    <li><b>Evidencias y Resultados</b> son carpetas de tu equipo compartidas con la máquina:
+      <ul>
+        <li><code>evidencias</code> es de solo lectura dentro de Kali;</li>
+        <li><code>resultados</code> es de escritura.</li>
+      </ul>
+      <b>Ver resultados</b> lista lo que hayas guardado con su SHA-256. Cada archivo nuevo y cada acción quedan en <code>custodia.csv</code>.</li>
+    <li>La imagen verificada queda en caché: la siguiente máquina se crea sin volver a descargar.</li>
+    <li>Eureka_CyberKit solo gestiona las máquinas que crea (nombre «Eureka-…»). Tus otras máquinas no se tocan.</li>
+  </ul>
+</section>
+
+<section id="verificar">
+  <h2>12 quinquies. Verificar una descarga y entender un error</h2>
+  <p><b>Seguridad → Verificar descarga</b> comprueba un archivo antes de usarlo. Puedes elegirlo, arrastrarlo o, en consola, usar <code>-Verificar archivo [-Sha256 huella]</code>.</p>
+  <ul>
+    <li><b>Huella SHA-256:</b> se compara con la publicada. En GitHub se busca sola; si no, pega la que publique el fabricante.</li>
+    <li><b>Firma digital</b> y firmante esperado.</li>
+    <li><b>Microsoft Defender:</b> análisis del archivo y detecciones previas.</li>
+    <li><b>Reputación en VirusTotal</b> por huella: nunca se sube el archivo.</li>
+  </ul>
+  <p>Si Defender para una versión nueva y la huella coincide con la publicada, puede ser un falso positivo: tienes botones para enviarlo a Microsoft y para abrir el historial de protección. La decisión es tuya; Eureka_CyberKit nunca desactiva Defender ni añade exclusiones.</p>
+  <p class="tip">Si algo falla al instalar, descargar o desinstalar, selecciona la herramienta y pulsa <b>ⓘ Por qué ha fallado</b>. Verás qué ocurre, a qué se debe, cómo solucionarlo y los datos técnicos, como el paso exacto en que falló el instalador. También tendrás un informe sin tu nombre ni el del equipo para preguntar a Claude, Copilot, ChatGPT u otra IA: se copia y se abre la web, y no se envía nada por cuenta propia.</p>
+</section>
+
+<section id="paralelo">
+  <h2>12 sexies. Varias tareas a la vez</h2>
+  <p>No hace falta esperar a que termine una tarea para lanzar otra: descargas al kit, análisis de vulnerabilidades, verificaciones, simulaciones y creación de máquinas corren a la vez (hasta 3). Las instalaciones, desinstalaciones y actualizaciones usan instaladores de Windows, que solo admite uno a la vez: si ya hay una en marcha, la nueva <b>espera en cola y empieza sola</b>. La barra inferior indica «[N en marcha · M en cola]» y <b>Cancelar</b> detiene todas.</p>
+</section>
+
+<section id="consola">
+  <h2>13. Uso por consola</h2>
+  <pre>Eureka_CyberKit.cmd -SinInterfaz -Listar [-Perfil blue]
+Eureka_CyberKit.cmd -SinInterfaz -Perfil blue -Recomendadas -Modo Instalar [-Simular] [-Temporal]
+Eureka_CyberKit.cmd -SinInterfaz -Perfil malware -Modo Portable -Destino E:\KitMalware
+Eureka_CyberKit.cmd -SinInterfaz -Herramientas cyberchef,yara -Modo Portable -Destino D:\IR
+Eureka_CyberKit.cmd -SinInterfaz -Actualizar
+Eureka_CyberKit.cmd -SinInterfaz -LimpiarTemporales
+Eureka_CyberKit.cmd -Verificar C:\Descargas\herramienta.zip [-Sha256 huella]</pre>
+  <p>Perfiles: <code>blue</code>, <code>red</code>, <code>malware</code>, <code>grc</code>, <code>osint</code>, <code>home</code>. Los identificadores de herramientas se ven con <code>-Listar</code>. Código de salida 0 = todo bien, 1 = alguna falló.</p>
+</section>
+
+<section id="desinstalar">
+  <h2>14. Desinstalar Eureka_CyberKit</h2>
+  <ul>
+    <li><b>Instalada</b>: <i>Configuración › Aplicaciones › Eureka_CyberKit › Desinstalar</i> (o <code>Desinstalar.exe /desinstalar</code> en su carpeta).</li>
+    <li><b>Portable o carpeta</b>: borra el .exe o la carpeta y, si quieres, <code>Eureka_CyberKit_Datos</code>.</li>
+    <li>Las herramientas que instalaste siguen instaladas (cada una aparece en <i>Aplicaciones</i>). Kali se elimina con «Desinstalar» en su ficha (borra todo lo que haya dentro).</li>
+  </ul>
+</section>
+
+<section id="datos">
+  <h2>15. Dónde guarda las cosas y privacidad</h2>
+  <table>
+    <tr><th>Qué</th><th>Dónde</th></tr>
+    <tr><td>Preferencias, historial de tiempos, temporales</td><td><code>Config\</code> dentro de la carpeta de datos (botón «Carpeta de datos»)</td></tr>
+    <tr><td>Registro diario de actividad</td><td><code>Registros\</code></td></tr>
+    <tr><td>Kit portable por defecto</td><td><code>Kit\</code> (o la carpeta que elijas)</td></tr>
+    <tr><td>Informes y exportaciones</td><td><code>Exportaciones\</code></td></tr>
+  </table>
+  <p>Eureka_CyberKit no envía datos a nadie: solo consulta winget, GitHub y las webs oficiales de cada herramienta para descargarlas. No desactiva Microsoft Defender ni añade exclusiones.</p>
+</section>
+
+<section id="problemas">
+  <h2>16. Solución de problemas</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>«winget no está disponible»</td><td>Instala o actualiza «Instalador de aplicación» en Microsoft Store. Mientras, el modo portable funciona.</td></tr>
+    <tr><td>SmartScreen o Smart App Control bloquea el .exe</td><td>Usa <code>Eureka_CyberKit.cmd</code> o «Ejecutar de todas formas» tras comprobar la huella del MANIFIESTO.</td></tr>
+    <tr><td>Defender borra o bloquea una descarga</td><td>Es habitual con herramientas ofensivas (⚠). Úsalas en Kali, en el Sandbox o en una máquina de laboratorio.</td></tr>
+    <tr><td>«GitHub ha limitado las consultas»</td><td>Espera una hora o define la variable de entorno <code>GITHUB_TOKEN</code> con un token tuyo.</td></tr>
+    <tr><td>WSL pide reiniciar / «WSL no está listo»</td><td>Reinicia y vuelve a pulsar Instalar en Kali. Comprueba que la virtualización está habilitada.</td></tr>
+    <tr><td>Un paquete de Kali falla</td><td>El registro indica qué paquetes no se pudieron instalar; el resto queda instalado. Prueba «Actualizar lo instalado» y vuelve a instalar.</td></tr>
+    <tr><td>«Ya hay un Windows Sandbox abierto»</td><td>Cierra el Sandbox actual (se pierde lo de dentro) y vuelve a pulsar Abrir en Sandbox.</td></tr>
+    <tr><td>Un instalador se queda esperando</td><td>Revisa si hay una ventana de permiso de administrador detrás de otras. «Cancelar» detiene el proceso al terminar el paso actual.</td></tr>
+    <tr><td>La cuenta atrás no es exacta</td><td>Se recalcula con la velocidad real de la descarga y aprende de cada uso; la primera vez de cada herramienta es una estimación.</td></tr>
+  </table>
+  <p>¿Te han atacado o tienes dudas? En España, la línea <b>017</b> de INCIBE es gratuita y confidencial.</p>
+</section>
+
+</main>
+</body>
+</html>

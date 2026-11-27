@@ -1,0 +1,443 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eureka_CyberKit" Width="1440" Height="920" MinWidth="1100" MinHeight="680"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="13"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}">
+  <!-- Estilos y paleta en Theme.xaml. Tres vistas: herramientas de un perfil, kit portable y ayuda. -->
+  <DockPanel Background="{DynamicResource Bg}">
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Header}" Padding="20,12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="BtnSandbox" Style="{StaticResource HeaderButton}" Content="Abrir en Sandbox" ToolTip="Abre Eureka_CyberKit dentro de Windows Sandbox: todo lo que instales allí desaparece al cerrarlo"/>
+          <Button x:Name="BtnData" Style="{StaticResource HeaderButton}" Content="Carpeta de datos"/>
+          <Button x:Name="BtnTheme" Style="{StaticResource HeaderButton}" Content="Tema: sistema"/>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Text="Eureka_CyberKit" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
+          <TextBlock x:Name="TxtSubtitle" Text="Herramientas de ciberseguridad por perfil · instalables con winget o portables en una carpeta o USB" Foreground="{DynamicResource HeaderSub}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,6">
+      <DockPanel>
+        <TextBlock x:Name="TxtVersion" DockPanel.Dock="Right" Style="{StaticResource Muted}" Text="v1.0"/>
+        <TextBlock x:Name="TxtTempInfo" DockPanel.Dock="Right" Style="{StaticResource Muted}" TextWrapping="NoWrap" Margin="0,0,18,0" Foreground="{DynamicResource Danger}" FontWeight="SemiBold"/>
+        <TextBlock x:Name="TxtUpdInfo" DockPanel.Dock="Right" Style="{StaticResource Muted}" TextWrapping="NoWrap" Margin="0,0,18,0" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+        <TextBlock x:Name="TxtStatus" Style="{StaticResource Muted}" Text="Listo."/>
+      </DockPanel>
+    </Border>
+
+    <!-- Menú lateral: los perfiles se añaden desde Catalog\profiles.json -->
+    <Border x:Name="SideBar" DockPanel.Dock="Left" Width="262" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,4,0,12">
+          <RadioButton x:Name="NavWelcome" Style="{StaticResource NavItem}" Tag="#welcome" Content="Cambiar de perfil…" Margin="0,6,0,0"/>
+          <TextBlock Style="{StaticResource NavHeader}" Text="MI SESIÓN"/>
+          <StackPanel x:Name="NavSession"/>
+          <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" Tag="*" Content="Todas las herramientas"/>
+          <TextBlock Style="{StaticResource NavHeader}" Text="MI KIT"/>
+          <RadioButton x:Name="NavKit" Style="{StaticResource NavItem}" Tag="#kit" Content="Kit portable descargado"/>
+          <RadioButton x:Name="NavUpdates" Style="{StaticResource NavItem}" Tag="#updates" Content="Actualizaciones"/>
+          <RadioButton x:Name="NavVms" Style="{StaticResource NavItem}" Tag="#vms" Content="Máquinas virtuales"/>
+          <TextBlock Style="{StaticResource NavHeader}" Text="SEGURIDAD"/>
+          <RadioButton x:Name="NavVulns" Style="{StaticResource NavItem}" Tag="#vulns" Content="Vulnerabilidades y parches"/>
+          <RadioButton x:Name="NavVerify" Style="{StaticResource NavItem}" Tag="#verify" Content="Verificar descarga"/>
+          <TextBlock Style="{StaticResource NavHeader}" Text="AYUDA"/>
+          <RadioButton x:Name="NavHelp" Style="{StaticResource NavItem}" Tag="#help" Content="Uso responsable y ayuda"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Grid Margin="16,14,16,12">
+      <!-- ============================================================ BIENVENIDA: ELEGIR PERFIL -->
+      <ScrollViewer x:Name="ViewWelcome" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="8" Padding="32,28" MaxWidth="860" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,30,0,0">
+          <StackPanel>
+            <TextBlock Text="¿Qué perfiles vas a usar?" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
+            <TextBlock Style="{StaticResource Muted}" FontSize="14" Margin="0,6,0,18" Text="Marca uno o varios: puedes recoger datos con un perfil y gestionarlos con otro en la misma sesión. Eureka_CyberKit marcará sus herramientas recomendadas y aplicará por ti los consejos de cada perfil. El menú mostrará solo los perfiles de tu sesión; cámbialos cuando quieras desde «Cambiar de perfil…»."/>
+            <WrapPanel x:Name="PnlWelcome" Orientation="Horizontal"/>
+            <Border Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="16,14" Margin="0,12,0,0">
+              <StackPanel>
+                <TextBlock x:Name="TxtWelcomeTitle" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="0,0,0,6"/>
+                <TextBlock x:Name="TxtWelcomeDetail" TextWrapping="Wrap" FontSize="14" LineHeight="21" Foreground="{DynamicResource Text}"/>
+                <TextBlock Text="SE PREPARARÁ AUTOMÁTICAMENTE" Style="{StaticResource NavHeader}" Margin="0,14,0,4"/>
+                <TextBlock x:Name="TxtWelcomeRec" TextWrapping="Wrap" Style="{StaticResource Muted}" FontSize="13"/>
+              </StackPanel>
+            </Border>
+            <DockPanel Margin="0,20,0,0">
+              <CheckBox x:Name="ChkWelcomeAsk" DockPanel.Dock="Left" Content="Preguntar al iniciar" IsChecked="True" VerticalAlignment="Center"/>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnWelcomeAll" Content="Ver todo el catálogo" Margin="0,0,8,0"/>
+                <Button x:Name="BtnWelcomeGo" Style="{StaticResource PrimaryButton}" Content="Empezar la sesión" Margin="0" Padding="18,8"/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+
+      <!-- ============================================================ HERRAMIENTAS -->
+      <Grid x:Name="ViewTools">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="110"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+          <TextBlock x:Name="TxtProfileName" Style="{StaticResource PageTitle}" Text="Perfil"/>
+          <TextBlock x:Name="TxtProfileDesc" Style="{StaticResource Muted}" FontSize="13" Margin="0,2,0,8"/>
+          <Border x:Name="BrdAdvice" Background="{DynamicResource Selection}" BorderBrush="{DynamicResource Accent}" BorderThickness="3,0,0,0" CornerRadius="3" Padding="12,8">
+            <TextBlock x:Name="TxtAdvice" TextWrapping="Wrap" Foreground="{DynamicResource Text}"/>
+          </Border>
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Margin="0,0,0,8" LastChildFill="False">
+          <TextBox x:Name="TxtSearch" Width="200" Height="30" VerticalAlignment="Center" Margin="0,0,8,0" VerticalContentAlignment="Center" ToolTip="Buscar por nombre, categoría o descripción"/>
+          <ComboBox x:Name="CmbCategory" Width="200" Height="30" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <ComboBox x:Name="CmbFilter" Width="200" Height="30" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <Button x:Name="BtnRecommended" Content="Marcar recomendadas ★" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <Button x:Name="BtnSaveCustom" Content="Guardar como mi perfil" Margin="0,0,6,0" VerticalAlignment="Center" Visibility="Collapsed" ToolTip="Guarda las herramientas marcadas como tu perfil personalizado"/>
+          <Button x:Name="BtnAll" Content="Marcar visibles" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <Button x:Name="BtnNone" Content="Desmarcar" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="TxtCount" Style="{StaticResource Muted}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="6,0,0,0"/>
+        </DockPanel>
+
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="370"/>
+          </Grid.ColumnDefinitions>
+          <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Margin="0,0,10,0">
+            <DataGrid x:Name="GridTools" CanUserSortColumns="True" IsReadOnly="False" SelectionMode="Single">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="" Width="34" SortMemberPath="Selected">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <CheckBox IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0"/>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="★" Binding="{Binding Star}" Width="28" IsReadOnly="True">
+                  <DataGridTextColumn.ElementStyle>
+                    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Accent}"/><Setter Property="FontFamily" Value="Segoe UI Symbol"/><Setter Property="FontSize" Value="14"/><Setter Property="HorizontalAlignment" Value="Center"/></Style>
+                  </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Herramienta" Binding="{Binding Name}" Width="2*" IsReadOnly="True" FontWeight="SemiBold"/>
+                <DataGridTextColumn Header="Categoría" Binding="{Binding Category}" Width="1.4*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Instalable" Binding="{Binding InstallText}" Width="1.2*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Portable" Binding="{Binding PortableText}" Width="1.3*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="En este equipo / kit" Binding="{Binding State}" Width="1.5*" IsReadOnly="True"/>
+                <DataGridTextColumn Header="⚠" Binding="{Binding Warn}" Width="30" IsReadOnly="True">
+                  <DataGridTextColumn.ElementStyle>
+                    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Danger}"/><Setter Property="FontWeight" Value="Bold"/></Style>
+                  </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </Border>
+
+          <!-- Detalle de la herramienta seleccionada -->
+          <Border Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="14,12">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <WrapPanel>
+                  <Button x:Name="BtnDetWeb" Content="Web oficial"/>
+                  <Button x:Name="BtnDetOpen" Content="Abrir"/>
+                  <Button x:Name="BtnDetInstall" Content="Instalar"/>
+                  <Button x:Name="BtnDetPortable" Content="Portable"/>
+                  <Button x:Name="BtnDetUninstall" Style="{StaticResource DangerButton}" Content="Desinstalar"/>
+                  <Button x:Name="BtnDetError" Content="ⓘ Por qué ha fallado" Visibility="Collapsed" ToolTip="Qué ha pasado, a qué se debe, cómo solucionarlo e informe para consultarlo con una IA"/>
+                </WrapPanel>
+              </StackPanel>
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                  <TextBlock x:Name="TxtDetName" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="Selecciona una herramienta"/>
+                  <TextBlock x:Name="TxtDetMeta" Style="{StaticResource Muted}" Margin="0,2,0,10"/>
+                  <TextBlock x:Name="TxtDetDesc" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                  <Border x:Name="BrdDetWarn" Visibility="Collapsed" BorderBrush="{DynamicResource DangerBorder}" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,0,0,10">
+                    <TextBlock x:Name="TxtDetWarn" TextWrapping="Wrap" Foreground="{DynamicResource Danger}"/>
+                  </Border>
+                  <TextBlock x:Name="LblDetInstall" Text="INSTALABLE" Style="{StaticResource NavHeader}" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="TxtDetInstall" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock x:Name="LblDetPortable" Text="PORTABLE" Style="{StaticResource NavHeader}" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="TxtDetPortable" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock x:Name="LblDetReq" Text="REQUISITOS" Style="{StaticResource NavHeader}" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="TxtDetReq" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock x:Name="LblDetNotes" Text="NOTAS" Style="{StaticResource NavHeader}" Margin="0,0,0,2"/>
+                  <TextBlock x:Name="TxtDetNotes" TextWrapping="Wrap" Style="{StaticResource Muted}" FontSize="13"/>
+                </StackPanel>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+        </Grid>
+
+        <!-- Acción sobre la selección -->
+        <Border Grid.Row="3" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+          <StackPanel>
+            <WrapPanel VerticalAlignment="Center">
+              <RadioButton x:Name="RadInstall" GroupName="Mode" Content="Instalar en este equipo (winget, Store, PowerShell)" IsChecked="True" VerticalAlignment="Center"/>
+              <RadioButton x:Name="RadPortable" GroupName="Mode" Content="Descargar versión portable en la carpeta:" VerticalAlignment="Center"/>
+              <TextBox x:Name="TxtDest" Width="330" Margin="0,0,6,0" VerticalContentAlignment="Center"/>
+              <Button x:Name="BtnBrowse" Content="Examinar…" Margin="0,0,16,0"/>
+              <CheckBox x:Name="ChkSimulate" Content="Solo simular (no cambia nada)" VerticalAlignment="Center"/>
+              <CheckBox x:Name="ChkTemporary" Content="Sesión temporal (se desinstala al cerrar)" VerticalAlignment="Center" ToolTip="Lo que instales ahora (y no tuvieras antes) se desinstala al cerrar Eureka_CyberKit. WSL/Kali, características de Windows y configuraciones automáticas quedan instaladas."/>
+              <CheckBox x:Name="ChkAutoUpdate" Content="Actualizar automáticamente al iniciar" VerticalAlignment="Center" IsChecked="True" ToolTip="Al abrir el programa busca versiones nuevas de lo instalado y del kit y las aplica en segundo plano"/>
+            </WrapPanel>
+            <DockPanel Margin="0,8,0,0">
+              <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                <Button x:Name="BtnRun" Style="{StaticResource PrimaryButton}" Content="Ejecutar sobre 0 seleccionadas" Margin="0,0,8,0"/>
+                <Button x:Name="BtnUpdateAll" Content="Actualizar lo instalado" Margin="0,0,8,0"/>
+                <Button x:Name="BtnRefresh" Content="Volver a detectar" Margin="0,0,8,0"/>
+                <Button x:Name="BtnExport" Content="Exportar lista (CSV)" Margin="0,0,8,0"/>
+                <Button x:Name="BtnCancel" Style="{StaticResource DangerButton}" Content="Cancelar" IsEnabled="False" Margin="0,0,12,0"/>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="TxtProgress" Style="{StaticResource Muted}" Margin="0,0,0,3"/>
+                <ProgressBar x:Name="PrgAll" Minimum="0" Maximum="100" Value="0"/>
+                <ProgressBar x:Name="PrgItem" Minimum="0" Maximum="100" Value="0" Margin="0,3,0,0" Height="3"/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <TextBox x:Name="TxtLog" Grid.Row="4" Style="{StaticResource Code}" FontSize="12" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+      </Grid>
+
+      <!-- ============================================================ KIT PORTABLE -->
+      <Grid x:Name="ViewKit" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+          <TextBlock Style="{StaticResource PageTitle}" Text="Kit portable descargado"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="13" Text="Lo que hay en la carpeta del kit: cópiala a un USB o a la máquina de análisis y abre INDICE.html o este programa desde allí. Nada de esto se instala en Windows."/>
+        </StackPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8">
+          <Button x:Name="BtnKitRefresh" DockPanel.Dock="Right" Content="Actualizar lista" Margin="8,0,0,0"/>
+          <Button x:Name="BtnKitBrowse" DockPanel.Dock="Right" Content="Cambiar carpeta…" Margin="8,0,0,0"/>
+          <TextBox x:Name="TxtKitDest" IsReadOnly="True" VerticalContentAlignment="Center"/>
+        </DockPanel>
+        <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,10">
+          <DataGrid x:Name="GridKit" IsReadOnly="True" CanUserSortColumns="True">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Herramienta" Binding="{Binding Name}" Width="2*" FontWeight="SemiBold"/>
+              <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="1.2*"/>
+              <DataGridTextColumn Header="Descargada" Binding="{Binding Date}" Width="1.1*"/>
+              <DataGridTextColumn Header="Firma digital" Binding="{Binding Signature}" Width="2*"/>
+              <DataGridTextColumn Header="Ejecutable" Binding="{Binding Exe}" Width="2.4*"/>
+              <DataGridTextColumn Header="Tamaño" Binding="{Binding Size}" Width="0.8*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+        <WrapPanel Grid.Row="3">
+          <Button x:Name="BtnKitOpen" Style="{StaticResource PrimaryButton}" Content="Abrir herramienta"/>
+          <Button x:Name="BtnKitFolder" Content="Abrir su carpeta"/>
+          <Button x:Name="BtnKitUpdate" Content="Descargar de nuevo (actualizar)"/>
+          <Button x:Name="BtnKitUpdateAll" Content="Actualizar todo el kit"/>
+          <Button x:Name="BtnKitIndex" Content="Abrir INDICE.html"/>
+          <Button x:Name="BtnKitRemove" Style="{StaticResource DangerButton}" Content="Quitar del kit"/>
+          <Button x:Name="BtnUsbWinPE" Content="USB de arranque · Windows PE…" ToolTip="Crea una memoria que arranca sin pasar por el Windows del equipo, con este kit y discos internos en solo lectura (necesita administrador y el Windows ADK)"/>
+          <Button x:Name="BtnUsbKali" Content="USB de arranque · Kali Live…" ToolTip="Descarga la imagen oficial de Kali verificada (SHA-256 y firma GPG) y crea una memoria con persistencia y este kit (necesita administrador)"/>
+          <TextBlock x:Name="TxtKitInfo" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,8"/>
+        </WrapPanel>
+      </Grid>
+
+      <!-- ============================================================ ACTUALIZACIONES -->
+      <Grid x:Name="ViewUpdates" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+          <RowDefinition Height="170"/>
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+          <TextBlock Style="{StaticResource PageTitle}" Text="Actualizaciones"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="13" Text="Las críticas (las notas de la versión corrigen fallos de seguridad o CVE, o el producto tiene vulnerabilidades explotadas activamente en CISA KEV) se instalan solas. Las demás se descargan en segundo plano y esperan aquí a que decidas instalarlas."/>
+        </StackPanel>
+        <DockPanel Grid.Row="1" Margin="0,0,0,8" LastChildFill="False">
+          <Button x:Name="BtnUpdInstallSel" Style="{StaticResource PrimaryButton}" Content="Instalar seleccionadas" Margin="0,0,6,0"/>
+          <Button x:Name="BtnUpdInstallAll" Content="Instalar todas las descargadas" Margin="0,0,6,0"/>
+          <Button x:Name="BtnUpdPostpone" Content="Posponer" Margin="0,0,6,0"/>
+          <Button x:Name="BtnUpdCheck" Content="Buscar ahora" Margin="0,0,6,0"/>
+          <TextBlock x:Name="TxtUpdSummary" Style="{StaticResource Muted}" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </DockPanel>
+        <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,10">
+          <DataGrid x:Name="GridUpdates" IsReadOnly="False" CanUserSortColumns="True" SelectionMode="Single">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="" Width="34">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate><CheckBox IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" Margin="0"/></DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Herramienta" Binding="{Binding Name}" Width="1.6*" IsReadOnly="True" FontWeight="SemiBold"/>
+              <DataGridTextColumn Header="Actual" Binding="{Binding From}" Width="0.9*" IsReadOnly="True"/>
+              <DataGridTextColumn Header="Nueva" Binding="{Binding To}" Width="0.9*" IsReadOnly="True"/>
+              <DataGridTextColumn Header="Prioridad" Binding="{Binding Priority}" Width="0.8*" IsReadOnly="True"/>
+              <DataGridTextColumn Header="Motivo" Binding="{Binding Reason}" Width="2.6*" IsReadOnly="True"/>
+              <DataGridTextColumn Header="Estado" Binding="{Binding Status}" Width="1.5*" IsReadOnly="True"/>
+              <DataGridTextColumn Header="Tamaño" Binding="{Binding Size}" Width="0.7*" IsReadOnly="True"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+        <TextBox x:Name="TxtUpdNotes" Grid.Row="3" Style="{StaticResource Code}" FontSize="12" VerticalScrollBarVisibility="Auto" Text="Selecciona una actualización para ver las notas de la versión."/>
+      </Grid>
+
+      <!-- ============================================================ VULNERABILIDADES -->
+      <!-- ============================================================ MÁQUINAS VIRTUALES -->
+      <ScrollViewer x:Name="ViewVms" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Style="{StaticResource PageTitle}" Text="Máquinas virtuales de laboratorio"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,2,0,10" TextWrapping="Wrap" Text="Kali Linux completo en una máquina virtual, con un botón: imagen oficial verificada (firma GPG y SHA-256), red desconectada hasta que cambies la contraseña por defecto (kali/kali), instantánea «limpia» para volver a ella al terminar y carpetas compartidas con Eureka_CyberKit: Evidencias (solo lectura dentro de la máquina) y Resultados, que se listan aquí con su huella y quedan en un registro de custodia."/>
+          <TextBlock x:Name="TxtVmBackends" TextWrapping="Wrap" Foreground="{DynamicResource Text}" Margin="0,0,0,10"/>
+          <GroupBox Header="Nueva máquina">
+            <WrapPanel>
+              <TextBlock Text="Motor:" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Text}"/>
+              <ComboBox x:Name="CmbVmBackend" Width="200" Margin="0,0,8,0"/>
+              <Button x:Name="BtnVmCreate" Style="{StaticResource PrimaryButton}" Content="⚠ Levantar Kali Linux" ToolTip="Descarga y verifica la imagen oficial (3-4 GB), crea la máquina y la arranca"/>
+              <TextBlock x:Name="TxtVmProgress" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"/>
+            </WrapPanel>
+          </GroupBox>
+          <GroupBox Header="Mis máquinas" Margin="0,10,0,0">
+            <StackPanel>
+              <ListBox x:Name="LstVms" MinHeight="70" MaxHeight="180" FontFamily="Consolas" FontSize="12"/>
+              <WrapPanel Margin="0,8,0,0">
+                <Button x:Name="BtnVmStart" Content="Arrancar" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmStop" Content="Apagar" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmClean" Content="Volver a limpia" Margin="0,0,6,6" ToolTip="Descarta todo lo hecho dentro de la máquina (los Resultados del equipo se conservan). Debe estar apagada."/>
+                <Button x:Name="BtnVmNet" Content="Ya cambié la contraseña: conectar red" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmFolder" Content="Abrir Evidencias y Resultados" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmResults" Content="Ver resultados" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmRefresh" Content="Actualizar" Margin="0,0,6,6"/>
+                <Button x:Name="BtnVmDelete" Style="{StaticResource DangerButton}" Content="Borrar máquina" Margin="0,0,6,6"/>
+              </WrapPanel>
+            </StackPanel>
+          </GroupBox>
+          <TextBlock Text="Resultados recogidos (con su SHA-256; los nuevos se anotan en custodia.csv)" FontWeight="SemiBold" Foreground="{DynamicResource Accent}" Margin="0,12,0,4"/>
+          <TextBox x:Name="TxtVmResults" Style="{StaticResource Code}" FontSize="12" MinHeight="90" MaxHeight="300" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto"/>
+        </StackPanel>
+      </ScrollViewer>
+      <!-- ============================================================ VERIFICAR DESCARGA -->
+      <ScrollViewer x:Name="ViewVerify" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" AllowDrop="True">
+        <StackPanel>
+          <TextBlock Style="{StaticResource PageTitle}" Text="Verificar una descarga"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,2,0,10" TextWrapping="Wrap" Text="Comprueba un archivo descargado (de GitHub, del fabricante o una versión nueva que el antivirus haya parado) antes de usarlo: huella SHA-256 frente a la publicada, firma digital y firmante, análisis con Microsoft Defender, detecciones previas y reputación en VirusTotal por huella (nunca se sube el archivo). Eureka_CyberKit no desactiva Defender ni añade exclusiones. Puedes arrastrar el archivo aquí."/>
+          <GroupBox Header="Archivo">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="BtnVerBrowse" DockPanel.Dock="Right" Content="Examinar…" Margin="8,0,0,0"/>
+                <TextBox x:Name="TxtVerPath" Height="30" VerticalContentAlignment="Center" ToolTip="Ruta del archivo descargado"/>
+              </DockPanel>
+              <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,2" Text="Huella SHA-256 publicada por el fabricante (opcional; si no la pones y es de GitHub, se busca sola):"/>
+              <TextBox x:Name="TxtVerSha" Height="30" VerticalContentAlignment="Center" FontFamily="Consolas"/>
+              <WrapPanel Margin="0,10,0,0">
+                <Button x:Name="BtnVerRun" Style="{StaticResource PrimaryButton}" Content="Verificar" Margin="0,0,8,0"/>
+                <Button x:Name="BtnVerVT" Content="Ver en VirusTotal (por huella)" Margin="0,0,8,0" IsEnabled="False"/>
+                <Button x:Name="BtnVerFP" Content="Enviar falso positivo a Microsoft" Margin="0,0,8,0" ToolTip="Abre el formulario oficial de Microsoft para revisar una detección que crees errónea"/>
+                <Button x:Name="BtnVerQuarantine" Content="Abrir Seguridad de Windows" ToolTip="Historial de protección: ahí decides tú si restauras algo de la cuarentena"/>
+              </WrapPanel>
+            </StackPanel>
+          </GroupBox>
+          <TextBlock x:Name="TxtVerVerdict" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,6" Foreground="{DynamicResource Text}"/>
+          <TextBox x:Name="TxtVerResult" Style="{StaticResource Code}" FontSize="12" MinHeight="120" MaxHeight="360" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="ViewVulns" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Style="{StaticResource PageTitle}" Text="Vulnerabilidades y parches"/>
+          <TextBlock Style="{StaticResource Muted}" FontSize="13" Margin="0,2,0,10" Text="Consulta un CVE, KB, CWE o producto en los repositorios de referencia y revisa las versiones reales de lo que tienes instalado y en el kit contra NVD (CVE por versión), CISA KEV (explotadas activamente) y FIRST EPSS (probabilidad de explotación)."/>
+          <GroupBox Header="Buscar">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="BtnVulnLookup" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Consultar" Margin="8,0,0,0"/>
+                <TextBox x:Name="TxtVulnQuery" Height="30" VerticalContentAlignment="Center" ToolTip="CVE-2024-3094, KB5034441, CWE-79 o el nombre de un producto"/>
+              </DockPanel>
+              <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,6" Text="Ejemplos: CVE-2024-3094 · KB5034441 · CWE-79 · 7-Zip. Con un CVE se muestra la ficha aquí mismo; los botones abren la búsqueda en cada repositorio."/>
+              <WrapPanel x:Name="PnlVulnLinks" Margin="0,0,0,4"/>
+              <TextBox x:Name="TxtVulnResult" Style="{StaticResource Code}" FontSize="12" MinHeight="70" MaxHeight="260" VerticalScrollBarVisibility="Auto" Text=""/>
+            </StackPanel>
+          </GroupBox>
+          <GroupBox Header="Tu equipo y tu kit">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6">
+                <Button x:Name="BtnVulnScan" Style="{StaticResource PrimaryButton}" Content="Analizar ahora" DockPanel.Dock="Left" Margin="0,0,10,0"/>
+                <TextBlock x:Name="TxtVulnSummary" Style="{StaticResource Muted}" VerticalAlignment="Center" Text="Revisa la versión exacta de cada herramienta instalada o del kit (tarda unos segundos por herramienta: NVD limita las consultas)."/>
+              </DockPanel>
+              <DataGrid x:Name="GridVulns" IsReadOnly="True" CanUserSortColumns="True" MaxHeight="320">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Herramienta" Binding="{Binding Name}" Width="1.4*" FontWeight="SemiBold"/>
+                  <DataGridTextColumn Header="Dónde" Binding="{Binding Where}" Width="0.9*"/>
+                  <DataGridTextColumn Header="Versión" Binding="{Binding Version}" Width="0.8*"/>
+                  <DataGridTextColumn Header="CVE" Binding="{Binding Count}" Width="0.5*"/>
+                  <DataGridTextColumn Header="Máxima" Binding="{Binding Max}" Width="0.9*"/>
+                  <DataGridTextColumn Header="En KEV" Binding="{Binding InKev}" Width="0.6*"/>
+                  <DataGridTextColumn Header="Principales" Binding="{Binding Top}" Width="1.6*"/>
+                  <DataGridTextColumn Header="Veredicto" Binding="{Binding Verdict}" Width="2.4*"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock x:Name="TxtVulnExtra" TextWrapping="Wrap" Margin="0,8,0,0"/>
+            </StackPanel>
+          </GroupBox>
+          <GroupBox Header="Parches de Windows (KB)">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6">
+                <Button x:Name="BtnWinUpdate" DockPanel.Dock="Right" Content="Abrir Windows Update" Margin="8,0,0,0"/>
+                <Button x:Name="BtnKbCheck" DockPanel.Dock="Right" Content="¿Está instalada? / Buscar en el catálogo" Margin="8,0,0,0"/>
+                <TextBox x:Name="TxtKbQuery" Height="30" VerticalContentAlignment="Center" ToolTip="Número de KB, por ejemplo KB5034441"/>
+              </DockPanel>
+              <TextBlock x:Name="TxtKbResult" TextWrapping="Wrap" Margin="0,0,0,6"/>
+              <DataGrid x:Name="GridKbs" IsReadOnly="True" MaxHeight="200">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="KB instalada" Binding="{Binding Id}" Width="*" FontWeight="SemiBold"/>
+                  <DataGridTextColumn Header="Fecha" Binding="{Binding Date}" Width="*"/>
+                  <DataGridTextColumn Header="Tipo" Binding="{Binding Type}" Width="2*"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </GroupBox>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- ============================================================ AYUDA -->
+      <ScrollViewer x:Name="ViewHelp" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+          <TextBlock Style="{StaticResource PageTitle}" Text="Uso responsable y ayuda" Margin="0,0,0,10"/>
+          <GroupBox Header="Uso responsable (léelo antes de usar herramientas ofensivas)">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="Muchas de estas herramientas sirven tanto para defender como para atacar. Escanear, explotar, interceptar tráfico o descifrar contraseñas de sistemas ajenos sin permiso es delito en España (artículos 197 bis, 197 ter y 264 del Código Penal) y en casi todos los países."/>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="• Úsalas solo en equipos y redes propios, en laboratorios (máquinas virtuales, Hack The Box, TryHackMe...) o con una autorización por escrito que delimite el alcance y las fechas."/>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="• Las marcadas con ⚠ son ofensivas, intrusivas o pueden activar Microsoft Defender. Trabaja con ellas en una máquina virtual o equipo de laboratorio, nunca en tu equipo de trabajo."/>
+              <TextBlock TextWrapping="Wrap" Text="• Eureka_CyberKit nunca desactiva Defender ni añade exclusiones: si decides hacerlo, que sea a mano, en un equipo aislado y sabiendo por qué."/>
+            </StackPanel>
+          </GroupBox>
+          <GroupBox Header="Instalable o portable">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="Instalar: usa winget (el gestor de paquetes de Windows), Microsoft Store, PowerShell Gallery o las características de Windows. Queda integrado en el sistema, con acceso directo y actualizaciones con «Actualizar lo instalado». Cada instalador puede pedir permiso de administrador."/>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="Portable: descarga la última versión oficial (GitHub o la web del fabricante) a una carpeta, sin tocar Windows. Cuando GitHub publica la huella SHA-256 se verifica; se anota la firma digital y la huella de cada archivo en Eureka_CyberKit-portables.json y se genera INDICE.html. Ideal para un USB de respuesta a incidentes o una máquina de análisis sin Internet."/>
+              <TextBlock TextWrapping="Wrap" Text="Algunas herramientas solo existen en una de las dos formas, y otras (las que necesitan registro o un servidor) se abren en su web oficial para que las descargues tú."/>
+            </StackPanel>
+          </GroupBox>
+          <GroupBox Header="Instalar sin dejar rastro: sesión temporal y Sandbox">
+            <StackPanel>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Text="Sesión temporal: marca la casilla antes de pulsar Instalar. Lo que se instale entonces (y no tuvieras antes) se anota y, al cerrar Eureka_CyberKit, te pregunta si quitarlo (con el tiempo estimado). Si el programa se cierra de golpe, te lo ofrece al abrirlo otra vez. WSL/Kali, características de Windows y configuraciones automáticas no pueden ser temporales y quedan instaladas."/>
+              <TextBlock TextWrapping="Wrap" Text="Abrir en Sandbox (botón de arriba): abre Eureka_CyberKit dentro de Windows Sandbox, un Windows desechable. Todo lo que instales allí desaparece por completo al cerrar su ventana, sin restos. Prepara winget al arrancar (1-3 minutos) y comparte contigo la carpeta Intercambio para que guardes informes. Requiere Windows Pro/Enterprise/Education con virtualización; Kali/WSL no funciona dentro."/>
+            </StackPanel>
+          </GroupBox>
+          <GroupBox Header="Consola (automatización)">
+            <TextBox Style="{StaticResource Code}" Text="Eureka_CyberKit.cmd -SinInterfaz -Listar&#x0a;Eureka_CyberKit.cmd -SinInterfaz -Perfil blue -Recomendadas -Modo Instalar -Simular&#x0a;Eureka_CyberKit.cmd -SinInterfaz -Perfil malware -Modo Portable -Destino E:\KitMalware&#x0a;Eureka_CyberKit.cmd -SinInterfaz -Herramientas cyberchef,yara,hayabusa -Modo Portable -Destino D:\IR&#x0a;Eureka_CyberKit.cmd -SinInterfaz -Actualizar&#x0a;Eureka_CyberKit.cmd -SinInterfaz -Perfil red -Recomendadas -Modo Instalar -Temporal&#x0a;Eureka_CyberKit.cmd -SinInterfaz -LimpiarTemporales"/>
+          </GroupBox>
+          <GroupBox Header="¿Te han atacado o tienes dudas?">
+            <TextBlock TextWrapping="Wrap" Text="En España, la línea 017 de INCIBE es gratuita y confidencial para ciudadanos y empresas. Si eres empresa u organismo, notifica los incidentes a INCIBE-CERT o CCN-CERT según corresponda, y conserva las evidencias antes de limpiar el equipo."/>
+          </GroupBox>
+          <Button x:Name="BtnDocs" Content="Abrir el manual y la documentación" HorizontalAlignment="Left" Margin="0,4,0,6"/>
+          <TextBlock x:Name="TxtHelpPaths" Style="{StaticResource Muted}" Margin="2,6,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</Window>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Versión instalable · Eureka_CyberKit</title>
+<meta name="description" content="Guía de la versión instalable de Eureka_CyberKit (Eureka_CyberKit_Setup.exe): requisitos, instalación, uso, actualización y desinstalación.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Versión instalable</h1>
+  <p>Eureka_CyberKit 1.5.0 · <code style="color:inherit;background:transparent;border:0">Eureka_CyberKit_Setup.exe</code> · para tu equipo de trabajo diario</p>
+  <nav><a href="index.html">Inicio</a><a href="Version-Instalable.html">Instalable</a><a href="Version-Portable.html">Portable</a><a href="Version-USB-WindowsPE.html">USB Windows PE</a><a href="Version-USB-KaliLive.html">USB Kali Live</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Para quién es</h2>
+  <p>Para el equipo en el que trabajas todos los días: queda en el menú Inicio, se actualiza sola y guarda tus preferencias, el kit y los registros en tu perfil de usuario. Si necesitas llevarla en una memoria o usarla en un equipo ajeno, usa la <a href="Version-Portable.html">versión portable</a>; si necesitas arrancar sin el Windows del equipo, uno de los <a href="Version-USB-WindowsPE.html">USB de arranque</a>.</p>
+  <div class="kv">
+    <b>Archivo</b><span><code>Eureka_CyberKit_Setup.exe</code> (unos 0,6 MB)</span>
+    <b>Se instala en</b><span><code>%LOCALAPPDATA%\Programs\Eureka_CyberKit</code> (solo para tu usuario)</span>
+    <b>Datos</b><span><code>%LOCALAPPDATA%\Eureka_CyberKit</code>: <code>Config</code>, <code>Registros</code>, <code>Exportaciones</code>, <code>Actualizaciones</code> y el kit portable por defecto</span>
+    <b>Administrador</b><span>No para instalar Eureka_CyberKit. Sí lo pedirá Windows para las herramientas cuyo instalador lo exige (winget lo solicita en ese momento)</span>
+    <b>Accesos</b><span>Menú Inicio (y escritorio si lo eliges) · entrada en «Aplicaciones instaladas»</span>
+  </div>
+</section>
+
+<section>
+  <h2>Requisitos</h2>
+  <ul>
+    <li>Windows 10 22H2 u 11, de 64 bits. Windows PowerShell 5.1 (viene con Windows).</li>
+    <li><b>winget</b> (Instalador de aplicaciones de Microsoft Store) para instalar herramientas. Si falta, la pestaña de herramientas lo indica.</li>
+    <li>Para Kali en WSL y el laboratorio de Sandbox: virtualización activada en la BIOS (Eureka_CyberKit comprueba si hay hipervisor en marcha) y Windows 10/11 Pro o Enterprise para Windows Sandbox.</li>
+    <li>Conexión a Internet para instalar, descargar, actualizar y consultar vulnerabilidades (NVD, CISA KEV, FIRST EPSS).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Instalación</h2>
+  <ol>
+    <li>Comprueba la huella del archivo con la del <code>MANIFIESTO-v1.5.0.txt</code> publicado junto a él:
+      <pre>Get-FileHash .\Eureka_CyberKit_Setup.exe -Algorithm SHA256</pre></li>
+    <li>Ejecuta <code>Eureka_CyberKit_Setup.exe</code>. Al no estar firmado todavía, SmartScreen puede avisar («Más información → Ejecutar de todas formas»); Smart App Control, si está activo, puede bloquearlo: en ese caso usa la carpeta con <code>Eureka_CyberKit.cmd</code> (mismo programa, sin ejecutable).</li>
+    <li>Confirma. Si ya había una versión instalada, se actualiza conservando preferencias y kit.</li>
+  </ol>
+  <p>Instalación desatendida (despliegues):</p>
+  <pre>Eureka_CyberKit_Setup.exe /silencioso            # sin preguntas
+Eureka_CyberKit_Setup.exe /silencioso /escritorio # además, acceso directo en el escritorio</pre>
+</section>
+
+<section>
+  <h2>Primer uso</h2>
+  <ol>
+    <li>Abre Eureka_CyberKit desde el menú Inicio. Te pregunta <b>«¿Qué perfil vas a usar?»</b> con una descripción breve de cada uno.</li>
+    <li>Revisa las herramientas marcadas (★ = recomendadas para tu perfil) y pulsa <b>Instalar</b>. Marca <b>Solo simular</b> si quieres ver antes lo que haría.</li>
+    <li>Opcional: marca <b>Instalación temporal</b> para que lo instalado se quite solo al cerrar Eureka_CyberKit (desinstalación silenciosa, sin ventanas de «Siguiente»).</li>
+  </ol>
+  <p>El funcionamiento de cada pantalla está en el <a href="Manual-de-uso-e-instalacion.html">manual de uso</a>.</p>
+</section>
+
+<section>
+  <h2>Lo propio de esta versión</h2>
+  <h3>Actualizaciones (pestaña «Actualizaciones»)</h3>
+  <ul>
+    <li>Al abrir, busca versiones nuevas de lo instalado con winget y del kit portable en GitHub y en las webs oficiales.</li>
+    <li><b>Críticas</b> (las notas de la versión citan un CVE o un fallo de seguridad, o el producto tiene vulnerabilidades añadidas al catálogo KEV de CISA en los últimos 90 días): se instalan solas, sin preguntar, en segundo plano.</li>
+    <li><b>Normales</b>: se descargan (instalador y manifiesto verificados por winget, o SHA-256 en las portables) y esperan en la pestaña hasta que pulses <b>Instalar seleccionadas</b> o <b>Posponer</b>. La instalación desde la descarga es silenciosa.</li>
+    <li>Si intentas usar una herramienta que se está actualizando, te dice exactamente cuánto falta.</li>
+  </ul>
+  <h3>Vulnerabilidades y parches (pestaña nueva)</h3>
+  <ul>
+    <li>Ficha de cualquier CVE (NVD + CISA KEV + EPSS) y accesos directos a MITRE CVE, CWE, ATT&amp;CK, CAPEC, NVD, OSV, GitHub Advisory, Exploit-DB, MSRC, INCIBE-CERT y CCN-CERT.</li>
+    <li><b>Analizar ahora</b>: cruza la versión exacta de lo instalado y del kit con NVD y KEV (solo se envían producto y versión).</li>
+    <li>Parches de Windows: lista de KB instaladas, comprobación de una KB concreta y enlace al Catálogo de Microsoft Update.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Desinstalar</h2>
+  <p>Desde «Aplicaciones instaladas» → Eureka_CyberKit → Desinstalar, o <code>Eureka_CyberKit_Setup.exe /desinstalar /silencioso</code>. Se borra el programa y sus accesos; tus datos en <code>%LOCALAPPDATA%\Eureka_CyberKit</code> se conservan por si reinstalas (bórralos a mano si no los quieres). Las herramientas que instalaste con Eureka_CyberKit no se quitan: son programas normales de Windows.</p>
+</section>
+
+<section>
+  <h2>Seguridad y privacidad</h2>
+  <ul>
+    <li>Sin servicios residentes ni tareas programadas propias; nada se ejecuta si la aplicación está cerrada.</li>
+    <li>No desactiva Microsoft Defender ni añade exclusiones. Las herramientas ofensivas (⚠) piden confirmar que tienes autorización.</li>
+    <li>Las descargas directas se comprueban con SHA-256 y, en los fabricantes que firman, con su firma digital: si no coincide, se descarta y se conserva la versión anterior.</li>
+    <li>La versión instalada comprueba al arrancar la integridad de su propio código contra la lista de huellas incrustada al compilar.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Problemas frecuentes</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>Windows bloquea el instalador (Smart App Control)</td><td>Usa <code>Eureka_CyberKit.zip</code> y abre <code>Eureka_CyberKit.cmd</code>. Es el mismo programa.</td></tr>
+    <tr><td>«Hay otra instalación en curso»</td><td>Windows Update u otro instalador está trabajando; Eureka_CyberKit reintenta solo hasta 6 veces (30 s entre intentos).</td></tr>
+    <tr><td>«La aplicación está abierta»</td><td>Cierra esa herramienta y vuelve a pulsar Instalar o la actualización.</td></tr>
+    <tr><td>El análisis de vulnerabilidades tarda</td><td>NVD admite una consulta cada ~6 s sin clave. Con una clave gratuita de NVD en la variable <code>NVD_API_KEY</code> va unas 10 veces más rápido.</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>

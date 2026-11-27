@@ -1,0 +1,54 @@
+{
+  "version": "1.1",
+  "notes": "tools = herramientas que muestra el perfil (en este orden). recommended = las que se marcan al elegir el perfil o al pulsar «Marcar recomendadas»; incluyen las configuraciones automáticas que aplican los consejos del perfil. detail = descripción de la pantalla inicial.",
+  "profiles": [
+    {
+      "id": "blue", "name": "Blue Team / SOC y defensa", "short": "Blue Team",
+      "description": "Monitorización, detección, caza de amenazas, respuesta a incidentes y forense en equipos Windows.",
+      "detail": "Para quien vigila y defiende: analistas de SOC, administradores que quieren ver qué pasa en sus equipos y equipos de respuesta a incidentes. Activa Sysmon con una configuración profesional, instala Sysinternals y Wireshark, y prepara Hayabusa, Chainsaw, YARA y Velociraptor para revisar registros, cazar amenazas y recoger evidencias. Añade el paquete forense de Kali para analizar desde Linux.",
+      "advice": "Eureka_CyberKit ya lo deja montado: Sysmon queda activo con la configuración de referencia de SwiftOnSecurity, Hayabusa y Chainsaw en tu kit para revisar registros, y las herramientas forenses de Linux dentro de Kali (WSL). Para incidentes, Velociraptor y KAPE recogen las evidencias; Autopsy y Volatility las analizan.",
+      "tools": ["sysmon-ref", "sysinternals", "sysmon", "autoruns", "procexp", "procmon", "tcpview", "sigcheck", "systeminformer", "wireshark", "velociraptor", "hayabusa", "chainsaw", "deepbluecli", "yara", "osquery", "suricata", "wazuh-agent", "atomicredteam", "autopsy", "volatility3", "zimmerman", "kape", "cyberchef", "msert", "wsl", "kali", "kali-forensics", "pwsh", "terminal", "notepadpp", "vscode", "python", "7zip", "sandbox"],
+      "recommended": ["sysmon-ref", "sysinternals", "wireshark", "hayabusa", "chainsaw", "yara", "velociraptor", "cyberchef", "wsl", "kali", "kali-forensics", "pwsh", "notepadpp", "7zip"]
+    },
+    {
+      "id": "red", "name": "Red Team / pentesting y hacking ético", "short": "Red Team",
+      "description": "Reconocimiento, escaneo, auditoría web, contraseñas, explotación y post-explotación en ejercicios autorizados.",
+      "detail": "Para auditores, pentesters y estudiantes de hacking ético (Hack The Box, TryHackMe, OSCP). Monta el entorno combinado sin que tengas que hacerlo tú: en Windows, Nmap, Burp, ffuf, Nuclei y OpenVPN; dentro de Kali en WSL, Metasploit, NetExec, Impacket, Responder, BloodHound.py y diccionarios. Solo para sistemas propios o con autorización por escrito.",
+      "advice": "Eureka_CyberKit monta la combinación por ti: instala WSL y Kali Linux y carga en Kali el paquete de pentesting (Metasploit, NetExec, Impacket, Responder, Evil-WinRM, SecLists…), mientras en Windows quedan Nmap, Burp, ffuf y Nuclei. Muchas de estas herramientas activan Microsoft Defender: usa un equipo o máquina virtual de laboratorio y trabaja siempre con autorización por escrito.",
+      "tools": ["nmap", "wireshark", "burp", "zap", "mitmproxy", "fiddler", "ffuf", "gobuster", "nuclei", "subfinder", "httpx", "amass", "hashcat", "john", "metasploit", "netexec", "bloodhound", "ligolo", "atomicredteam", "cyberchef", "putty", "winscp", "openvpn", "wsl", "kali", "kali-red", "docker", "python", "git", "vscode", "terminal", "7zip", "temurin"],
+      "recommended": ["nmap", "wireshark", "burp", "ffuf", "nuclei", "cyberchef", "openvpn", "wsl", "kali", "kali-red", "python", "git", "vscode"]
+    },
+    {
+      "id": "malware", "name": "Análisis de malware e ingeniería inversa", "short": "Malware y RE",
+      "description": "Triaje, análisis estático y dinámico de muestras, ingeniería inversa de ejecutables y análisis de memoria.",
+      "detail": "Para analistas de malware, reversers y respondedores que necesitan saber qué hace un archivo sospechoso. Prepara un laboratorio aislado y desechable en Windows Sandbox (sin red ni portapapeles), las herramientas clásicas de triaje e ingeniería inversa (Detect It Easy, pestudio, capa, FLOSS, Ghidra, x64dbg, dnSpyEx) y el lado Linux del análisis dentro de Kali.",
+      "advice": "Eureka_CyberKit prepara el aislamiento por ti: activa el Espacio aislado de Windows y crea un laboratorio sin red, sin portapapeles y con el kit y las muestras en solo lectura (acceso directo en el escritorio); además instala en Kali (WSL) las herramientas de REMnux más usadas. Descarga el kit en modo portable para tenerlo dentro del laboratorio. Para análisis largos sigue siendo mejor una máquina virtual con FLARE-VM.",
+      "tools": ["sandbox-lab", "die", "pestudio", "pebear", "capa", "floss", "yara", "ghidra", "x64dbg", "idafree", "cutter", "radare2", "dnspy", "ilspy", "hxd", "imhex", "pesieve", "procmon", "procexp", "autoruns", "tcpview", "wireshark", "fakenet", "volatility3", "cyberchef", "sandbox", "sandboxie", "wsl", "kali", "kali-malware", "flarevm", "remnux", "temurin", "python", "7zip", "notepadpp"],
+      "recommended": ["sandbox-lab", "sandbox", "die", "pestudio", "pebear", "capa", "floss", "ghidra", "x64dbg", "dnspy", "imhex", "procmon", "cyberchef", "wsl", "kali", "kali-malware", "temurin", "7zip"]
+    },
+    {
+      "id": "grc", "name": "Gestión de vulnerabilidades y cumplimiento (GRC)", "short": "Vulnerabilidades y GRC",
+      "description": "Escaneo de vulnerabilidades, inventario de software (SBOM), bastionado frente a CIS / líneas base de Microsoft y revisión de la seguridad de Active Directory y Microsoft 365.",
+      "detail": "Para responsables de seguridad, auditores y administradores que deben demostrar cumplimiento (ENS, ISO 27001, NIS2, DORA). Reúne el escáner de vulnerabilidades, la revisión de bastionado de Windows contra CIS y Microsoft, la auditoría de Active Directory y Microsoft 365 y el inventario de software, más Lynis, OpenSCAP y detectores de secretos en Kali.",
+      "advice": "Eureka_CyberKit deja preparada la combinación: escáner de red (Nessus Essentials), revisión de configuración (HardeningKitty, Policy Analyzer y LGPO), identidad (PingCastle, Locksmith y Maester), inventario y dependencias (Syft y Trivy) y, en Kali, Lynis, OpenSCAP, testssl.sh y detectores de secretos. Greenbone y CIS-CAT necesitan registro o Docker y se abren en su web.",
+      "tools": ["nessus", "greenbone", "nmap", "trivy", "grype", "syft", "depcheck", "pingcastle", "locksmith", "hardeningkitty", "lgpo", "policyanalyzer", "mssct", "ciscat", "maester", "scubagear", "zta", "monkey365", "wsl", "kali", "kali-grc", "sysinternals", "pwsh", "drawio", "keepassxc", "gpg4win", "docker", "temurin", "notepadpp"],
+      "recommended": ["nessus", "trivy", "syft", "pingcastle", "locksmith", "hardeningkitty", "policyanalyzer", "lgpo", "maester", "wsl", "kali", "kali-grc", "pwsh", "drawio"]
+    },
+    {
+      "id": "osint", "name": "OSINT / inteligencia de amenazas", "short": "OSINT y CTI",
+      "description": "Investigación en fuentes abiertas sobre personas, dominios e infraestructuras, y gestión de inteligencia de amenazas.",
+      "detail": "Para investigadores, periodistas, analistas de inteligencia y de fraude. Separa tu identidad de investigación con un perfil de Firefox protegido y Tor, documenta cada hallazgo en un cuaderno de Obsidian con plantillas de evidencias, y deja listas en Kali las herramientas de línea de comandos (theHarvester, SpiderFoot, Sherlock, Recon-ng…) sin pelearte con Python.",
+      "advice": "Eureka_CyberKit aplica las buenas prácticas por ti: crea un perfil de Firefox solo para investigar (sin rastreo ni fugas de IP) y un cuaderno de Obsidian con plantillas de hallazgo y evidencias; instala Tor, ShareX y yt-dlp para documentar, y en Kali las herramientas OSINT. Respeta el RGPD y la legislación aplicable: la información pública no siempre es libre de usar.",
+      "tools": ["firefox-osint", "osint-vault", "maltego", "spiderfoot", "theharvester", "sherlock", "amass", "subfinder", "httpx", "exiftool", "ytdlp", "sharex", "cyberchef", "torbrowser", "firefox", "obsidian", "misp", "opencti", "osintframework", "gpg4win", "wsl", "kali", "kali-osint", "python", "git", "docker", "vscode"],
+      "recommended": ["firefox-osint", "osint-vault", "firefox", "obsidian", "maltego", "exiftool", "ytdlp", "sharex", "cyberchef", "torbrowser", "wsl", "kali", "kali-osint"]
+    },
+    {
+      "id": "home", "name": "Usuario doméstico o no técnico", "short": "Hogar",
+      "description": "Lo básico para estar protegido en casa: contraseñas, verificación en dos pasos, segunda opinión antivirus, privacidad, cifrado y actualizaciones.",
+      "detail": "Para cualquier persona que quiera proteger su ordenador sin complicarse. Primero revisa tu equipo y te explica qué mejorar (antivirus, cortafuegos, cifrado, actualizaciones), y después instala lo esencial: un gestor de contraseñas, una app de verificación en dos pasos, un limpiador de publicidad y un programa que mantiene todo actualizado. No instala ningún segundo antivirus.",
+      "advice": "Eureka_CyberKit empieza por revisar tu equipo (sin cambiar nada) y te dice qué mejorar, con un enlace a cada ajuste. Windows ya trae Microsoft Defender: no hace falta otro antivirus. Lo que más te protege es un gestor de contraseñas, la verificación en dos pasos y tenerlo todo actualizado (UniGetUI lo hace por ti). Si crees que te han engañado o infectado, llama gratis al 017 de INCIBE.",
+      "tools": ["security-check", "bitwarden", "keepassxc", "enteauth", "hibp", "malwarebytes", "adwcleaner", "msert", "kvrt", "esetonline", "shutup10", "simplewall", "veracrypt", "cryptomator", "signal", "protonvpn", "firefox", "unigetui", "patchmypc", "sandbox", "osi"],
+      "recommended": ["security-check", "bitwarden", "enteauth", "hibp", "adwcleaner", "msert", "unigetui", "osi"]
+    }
+  ]
+}

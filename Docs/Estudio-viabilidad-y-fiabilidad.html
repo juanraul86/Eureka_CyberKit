@@ -1,0 +1,161 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio de viabilidad y fiabilidad · Eureka_CyberKit</title>
+<meta name="description" content="Estudio de viabilidad técnica, de distribución y legal, y de fiabilidad de Eureka_CyberKit 1.5.0 antes de publicarlo en GitHub, con riesgos, condiciones y recomendación.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Estudio de viabilidad y fiabilidad</h1>
+  <p>Eureka_CyberKit 1.5.0 · 27/11/2026 · decisión de publicación en GitHub</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión de seguridad</a><a href="Informe-de-pruebas.html">Informe de pruebas</a><a href="Bitacora-simulacion.html">Bitácora de pruebas</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Veredicto</h2>
+  <div class="cards">
+    <div class="card"><b>Viabilidad técnica: alta</b><span>sin dependencias que instalar; funciona en cualquier Windows 10/11</span></div>
+    <div class="card"><b>Fiabilidad: buena</b><span>60/60 y 205/205 pruebas; todos los fallos reales hallados están corregidos y documentados</span></div>
+    <div class="card"><b>Distribución: condicionada</b><span>los .exe sin firmar chocan con Smart App Control y SmartScreen hasta tener la firma de Certum</span></div>
+    <div class="card"><b>Recomendación: publicar</b><span>el código ya, y los ejecutables como versión preliminar; firmar en cuanto llegue el certificado</span></div>
+  </div>
+  <p>Este estudio se basa en el código de la versión 1.5.0 y en las pruebas reales registradas en el <a href="Informe-de-pruebas.html">informe de pruebas</a> y en la <a href="Bitacora-simulacion.html">bitácora</a>. <b>No es una auditoría independiente</b>: lo ha preparado el mismo equipo que desarrolla la herramienta.</p>
+</section>
+
+<section>
+  <h2>1. Qué se evalúa</h2>
+  <table>
+    <tr><th>Pregunta</th><th>Respuesta corta</th></tr>
+    <tr><td>¿Funciona y puede mantenerse?</td><td>Sí. PowerShell 5.1 + WPF, incluidos en Windows; unas 6.700 líneas en 13 módulos, con pruebas automáticas.</td></tr>
+    <tr><td>¿Hace lo que promete de forma repetible?</td><td>Sí, en lo probado de verdad (Windows Sandbox, equipo real, VirtualBox e Hyper-V). Los límites conocidos están en el apartado 3.3.</td></tr>
+    <tr><td>¿Puede distribuirse sin problemas?</td><td>Sí, con dos condiciones: la firma de código y que el usuario entienda el uso responsable de las herramientas ofensivas.</td></tr>
+    <tr><td>¿Es legal publicarlo?</td><td>Sí. Licencia MIT, no redistribuye ninguna herramienta de terceros (las descarga de su origen oficial) y avisa del marco penal.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. Viabilidad técnica</h2>
+  <table>
+    <tr><th>Aspecto</th><th>Situación</th><th>Valoración</th></tr>
+    <tr><td>Requisitos</td><td>Windows 10/11 con Windows PowerShell 5.1 (incluido). winget solo para el modo instalable. Sin .NET adicional, sin Python, sin servicios.</td><td><span class="st ok">Muy favorable</span></td></tr>
+    <tr><td>Compilación</td><td>El lanzador se compila con el <code>csc.exe</code> que trae Windows. Un solo script genera las cinco piezas de la publicación y su manifiesto de huellas.</td><td><span class="st ok">Favorable</span></td></tr>
+    <tr><td>Tamaño</td><td>Unos 1,2 MB por entregable. Las herramientas se descargan al usarlas.</td><td><span class="st ok">Favorable</span></td></tr>
+    <tr><td>Arquitectura</td><td>Módulos separados por función (catálogo, instalación, portable, actualizaciones, vulnerabilidades, verificación, máquinas virtuales, USB, diagnóstico). La interfaz lanza el trabajo en segundo plano, en paralelo, con una cola para instalaciones.</td><td><span class="st ok">Favorable</span></td></tr>
+    <tr><td>Dependencias externas</td><td>winget, API de GitHub (60 consultas/hora sin cuenta), webs de fabricantes, NVD, CISA KEV, FIRST EPSS, imágenes oficiales de Kali.</td><td><span class="st wa">Riesgo controlado</span> cualquier cambio externo puede romper una herramienta concreta, no la aplicación; las pruebas en línea lo detectan</td></tr>
+    <tr><td>Tecnología base</td><td>Windows PowerShell 5.1 está en mantenimiento (no recibe funciones nuevas), pero Microsoft lo sigue incluyendo en Windows 11 y Windows Server 2025.</td><td><span class="st wa">Vigilar</span> a medio plazo, valorar compatibilidad con PowerShell 7</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. Fiabilidad</h2>
+  <h3>3.1 Evidencia</h3>
+  <div class="cards">
+    <div class="card"><b>60 / 60</b><span>pruebas automáticas sin conexión</span></div>
+    <div class="card"><b>205 / 205</b><span>pruebas en línea: fuentes, paquetes de winget, NVD, KEV y Kali</span></div>
+    <div class="card"><b>7 rondas</b><span>de pruebas reales en Windows Sandbox, más pruebas en el equipo, VirtualBox e Hyper-V</span></div>
+    <div class="card"><b>6 / 6</b><span>fallos reales registrados (E-001 a E-006) corregidos, con prueba que evita que vuelvan</span></div>
+  </div>
+  <table>
+    <tr><th>Función</th><th>Cómo se ha probado</th><th>Resultado</th></tr>
+    <tr><td>Instalación de herramientas (winget)</td><td>Catálogo completo en Windows Sandbox; reintentos de los fallos</td><td><span class="st ok">OK</span> 57 de 77 a la primera; Python y Wazuh con la causa hallada y corregida (E-002, E-003)</td></tr>
+    <tr><td>Descarga portable verificada</td><td>Las 65 portables descargadas y verificadas en el Sandbox; desde la interfaz en el equipo</td><td><span class="st ok">OK</span> tras corregir E-001</td></tr>
+    <tr><td>Desinstalación silenciosa</td><td>Rondas 5, 6 y 7</td><td><span class="st ok">OK</span> 0 ventanas</td></tr>
+    <tr><td>Sesión temporal</td><td>Instalar y quitar al cerrar, también con corte por tiempo</td><td><span class="st ok">OK</span> tras corregir E-004</td></tr>
+    <tr><td>Tareas en paralelo y «Por qué ha fallado»</td><td>Interfaz real</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Verificador de descargas</td><td>Interfaz y consola, con huella correcta, errónea y sin firma</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Lanzador endurecido</td><td>Windows Sandbox: caché, archivo manipulado y línea de órdenes sin <code>Bypass</code></td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>USB Windows PE / Kali Live</td><td>ISO real con el ADK; escritura en disco virtual</td><td><span class="st ok">OK</span> generación y escritura</td></tr>
+    <tr><td>Máquina Kali en VirtualBox</td><td>Ciclo completo desde la app: crear, arrancar, volver a «limpia», red, borrar</td><td><span class="st ok">OK</span></td></tr>
+    <tr id="hv-kali"><td>Máquina Kali en Hyper-V</td><td>Ciclo completo desde el módulo</td><td><span class="st ok">OK</span> arranca hasta el inicio de sesión (<a href="img/08-kali-hyperv.png">captura</a>); Secure Boot desactivado porque la imagen de Kali no está firmada (E-007)</td></tr>
+    <tr id="hv-winpe"><td>Arranque de la ISO de Windows PE en Hyper-V con Secure Boot</td><td>Máquina de generación 2</td><td><span class="st ko">Falla</span> «The boot loader failed» con y sin Secure Boot: no es la CA 2023. Se publica como <b>experimental</b> y se diagnostica en la 1.5.1 (E-008)</td></tr>
+  </table>
+
+  <h3>3.2 Cómo falla cuando falla</h3>
+  <p>Lo que más pesa en la fiabilidad percibida no es que nunca falle, sino qué pasa cuando falla. En la 1.5.0:</p>
+  <ul>
+    <li>Un fallo afecta a una herramienta, no a la sesión. Las tareas son independientes y la cola sigue.</li>
+    <li>Cada error trae su explicación, la evidencia y cómo resolverlo («ⓘ Por qué ha fallado»), con 16 reglas basadas en los fallos reales.</li>
+    <li>Hay una red de seguridad para errores no previstos de la interfaz: se registran y la ventana no se cierra.</li>
+    <li>Lo temporal se anota antes de instalar, así que un corte no deja restos sin control.</li>
+    <li>Las acciones destructivas (USB, máquinas virtuales) solo actúan sobre lo que la app creó y piden confirmación.</li>
+  </ul>
+
+  <h3>3.3 Límites conocidos</h3>
+  <table>
+    <tr><th>Límite</th><th>Efecto</th><th>Tratamiento</th></tr>
+    <tr><td>Ejecutables sin firmar</td><td>Smart App Control los bloquea; SmartScreen avisa</td><td><code>.cmd</code> como alternativa; firma Certum preparada en el compilador</td></tr>
+    <tr><td>Enlaces de fabricantes que cambian</td><td>Una herramienta deja de descargarse</td><td>Pruebas <code>-Online</code> antes de cada versión; mensaje claro al usuario</td></tr>
+    <tr><td>Límite de la API de GitHub</td><td>60 consultas/hora sin cuenta</td><td>Variable <code>GITHUB_TOKEN</code> opcional; regla de ayuda</td></tr>
+    <tr><td>Instaladores MSI simultáneos</td><td>Windows solo permite uno (1618)</td><td>Cola de instalación de una en una</td></tr>
+    <tr><td>VirtualBox con VBS activo</td><td>Arranque EFI muy lento o colgado</td><td>Kali usa arranque BIOS en VirtualBox; Hyper-V como alternativa</td></tr>
+    <tr id="lim-winpe"><td>USB de Windows PE</td><td>La ISO se genera bien pero no arranca en Hyper-V; sin verificar en equipo físico</td><td>Publicado como experimental; diagnóstico en la 1.5.1</td></tr>
+    <tr><td>Herramientas que requieren registro o servidor</td><td>No se instalan solas (KAPE, Metasploit, MISP…)</td><td>Se abre la web oficial</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. Riesgos</h2>
+  <table>
+    <tr><th>Riesgo</th><th>Probabilidad</th><th>Impacto</th><th>Mitigación</th></tr>
+    <tr><td>Uso indebido de herramientas ofensivas</td><td>Media</td><td>Alto (legal)</td><td>Aviso ⚠, confirmación de autorización, aviso legal en README y app; las herramientas son públicas y se descargan del fabricante</td></tr>
+    <tr><td>Antivirus que marcan la app o el kit como sospechoso</td><td>Media</td><td>Medio</td><td>Firma de código, envío a Microsoft como desarrollador, verificador integrado, nunca exclusiones</td></tr>
+    <tr><td>Suplantación del ejecutable por terceros</td><td>Baja</td><td>Alto</td><td>Huellas SHA-256 publicadas, comprobación de integridad del lanzador, firma de código</td></tr>
+    <tr><td>Catálogo desactualizado</td><td>Alta con el tiempo</td><td>Medio</td><td>Pruebas en línea; actualizaciones automáticas; revisión periódica del catálogo</td></tr>
+    <tr><td>Destrucción de datos con los asistentes de USB</td><td>Muy baja</td><td>Muy alto</td><td>Solo USB o discos virtuales, doble confirmación BORRAR, rechazo de discos nulos</td></tr>
+    <tr><td>Dependencia de una sola persona para el mantenimiento</td><td>Alta</td><td>Medio</td><td>Código y catálogo documentados; fácil añadir herramientas por JSON; contribuciones abiertas en GitHub</td></tr>
+    <tr><td>Fin de soporte de PowerShell 5.1</td><td>Baja a 2 años</td><td>Alto</td><td>Vigilar anuncios de Microsoft; planificar compatibilidad con PowerShell 7</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. Viabilidad de distribución y legal</h2>
+  <ul>
+    <li><b>Licencia:</b> MIT. Cada herramienta mantiene la suya y se descarga de su origen oficial: no hay redistribución.</li>
+    <li><b>Windows PE:</b> no se redistribuye. Se genera en el equipo del usuario con el ADK oficial.</li>
+    <li><b>Firma de código:</b> Certum Open Source Code Signing (49 €, persona física). Exige un proyecto de código abierto público, así que <b>publicar el código es un paso previo</b> para conseguir el certificado.</li>
+    <li><b>winget:</b> el manifiesto está generado y validado. Se puede proponer cuando la versión esté en GitHub Releases. Conviene hacerlo con los ejecutables firmados.</li>
+    <li><b>Privacidad:</b> no recoge datos. Las consultas externas envían solo producto y versión o una huella. Los informes de error se anonimizan.</li>
+    <li><b>Marco normativo:</b> encaje con ENS, ISO 27001, NIS2, RGPD y CRA analizado en la <a href="Revision-seguridad-y-valor.html">revisión de seguridad</a>.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Coste de mantenimiento</h2>
+  <table>
+    <tr><th>Tarea</th><th>Frecuencia</th><th>Cómo</th></tr>
+    <tr><td>Comprobar fuentes del catálogo</td><td>Mensual y antes de cada versión</td><td><code>Tests\Run-Tests.ps1 -Online -Winget</code></td></tr>
+    <tr><td>Comprobar entregables</td><td>Cada versión</td><td><code>Build\Test-Release.ps1</code> (firma, Defender y VirusTotal)</td></tr>
+    <tr><td>Renovar la firma de código</td><td>Anual</td><td>Certum; el compilador ya firma con la huella del certificado</td></tr>
+    <tr><td>Atender incidencias</td><td>Según uso</td><td>«Por qué ha fallado» reduce las consultas repetidas</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. Antes y después de publicar</h2>
+  <h3>Hecho</h3>
+  <ul>
+    <li>Repositorio local preparado: solo código, catálogo, documentación y pruebas. Datos del usuario, compilaciones, recetas internas y la carpeta de pruebas quedan fuera (<code>.gitignore</code>).</li>
+    <li>Revisado que no hay secretos, rutas personales ni datos privados en lo que se publica.</li>
+    <li>README actualizado a la 1.5.0, <code>SECURITY.md</code> con cómo comunicar fallos, CHANGELOG y registro de errores.</li>
+    <li>Entregables analizados con Microsoft Defender: limpios.</li>
+    <li>Kali verificado en VirtualBox e Hyper-V.</li>
+  </ul>
+  <h3>Pendiente</h3>
+  <ul>
+    <li>Subida a GitHub autorizada el 27/11/2026.</li>
+    <li>Después: certificado de Certum, firmar y publicar la 1.5.1 firmada; probar con Smart App Control activado; proponer el paquete a winget; enviar los ejecutables a Microsoft para reputación.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>8. Recomendación</h2>
+  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. El USB de Windows PE va marcado como experimental hasta resolver E-008. Cuando llegue el certificado, publicar la 1.5.1 firmada como versión estable y proponerla a winget.</p>
+</section>
+
+</main>
+</body>
+</html>

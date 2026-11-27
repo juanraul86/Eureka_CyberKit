@@ -1,0 +1,388 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documentación técnica · Eureka_CyberKit</title>
+<meta name="description" content="Documentación técnica de Eureka_CyberKit: arquitectura PowerShell + WPF, catálogo, instalación con winget, descargas portables verificadas, recetas, Kali en WSL, actualizaciones con cuenta atrás, seguridad, compilación y pruebas.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Documentación técnica</h1>
+  <p>Eureka_CyberKit 1.5.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
+  <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Bitacora-simulacion.html">Bitácora de la simulación</a></nav>
+</header>
+<main>
+
+<section>
+  <h2>Contenido</h2>
+  <ol class="toc">
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#estructura">Estructura de carpetas</a></li>
+    <li><a href="#modulos">Módulos y funciones</a></li>
+    <li><a href="#catalogo">Catálogo y perfiles (esquema)</a></li>
+    <li><a href="#instalar">Modo instalable</a></li>
+    <li><a href="#portable">Modo portable</a></li>
+    <li><a href="#recetas">Recetas (consejos automatizados)</a></li>
+    <li><a href="#kali">Kali Linux en WSL</a></li>
+    <li><a href="#actualizaciones">Actualizaciones y cuenta atrás</a></li>
+    <li><a href="#temporal">Sesión temporal y Sandbox</a></li>
+    <li><a href="#actualizaciones-v14">Actualizaciones críticas y en espera</a></li>
+    <li><a href="#vulnerabilidades">Vulnerabilidades y parches</a></li>
+    <li><a href="#desinstalacion">Desinstalación silenciosa</a></li>
+    <li><a href="#usb">USB de arranque</a></li>
+    <li><a href="#interfaz">Interfaz y concurrencia</a></li>
+    <li><a href="#datos">Datos locales</a></li>
+    <li><a href="#seguridad">Modelo de seguridad</a></li>
+    <li><a href="#consola">Modo consola</a></li>
+    <li><a href="#compilacion">Compilación y distribución</a></li>
+    <li><a href="#pruebas">Pruebas</a></li>
+    <li><a href="#mantenimiento">Mantenimiento y ampliación</a></li>
+    <li><a href="#limites">Limitaciones conocidas</a></li>
+  </ol>
+</section>
+
+<section id="arquitectura">
+  <h2>1. Arquitectura</h2>
+  <p>Aplicación de escritorio para Windows 10/11 escrita en <b>Windows PowerShell 5.1</b> con interfaz <b>WPF</b> (XAML cargado en tiempo de ejecución) y un <b>lanzador en C#</b> compilado con el <code>csc.exe</code> de .NET Framework que trae Windows. No tiene dependencias externas ni servicio propio: delega en herramientas del sistema (winget, wsl.exe, tar.exe, robocopy, Get-AuthenticodeSignature) y en las fuentes oficiales de cada herramienta.</p>
+  <pre>Lanzador (.exe / .cmd)
+   └─ Eureka_CyberKit.ps1 ── consola (-SinInterfaz) ─┐
+          └─ UI\Gui.ps1 (WPF, hilo de interfaz)      │
+                 ├─ runspace «trabajo del usuario»   ├─ Batch ─┬─ Install ── winget · Store · PSGallery · características
+                 ├─ runspace «actualizaciones»       │         ├─ Portable ─ GitHub · descargas oficiales · 7z/tar/zip/gz
+                 └─ runspaces de consulta (estado)   │         └─ Recipes ── WSL/Kali · Sysmon · Sandbox · Firefox · Obsidian · revisión
+                                                     └─ Updates · Catalog · Core</pre>
+  <p>El conocimiento vive en datos (<code>Catalog\tools.json</code> y <code>profiles.json</code>); el código no conoce herramientas concretas salvo las recetas.</p>
+</section>
+
+<section id="estructura">
+  <h2>2. Estructura de carpetas</h2>
+  <table>
+    <tr><th>Ruta</th><th>Contenido</th></tr>
+    <tr><td><code>Eureka_CyberKit.ps1</code> / <code>.cmd</code></td><td>Punto de entrada (interfaz o consola) y lanzador por lotes</td></tr>
+    <tr><td><code>Catalog\</code></td><td><code>tools.json</code> (134 herramientas) y <code>profiles.json</code> (6 perfiles)</td></tr>
+    <tr><td><code>Modules\</code></td><td>Core, Catalog, Install, Portable, Recipes, Vulns, Updates, Session, Batch, Usb</td></tr>
+    <tr><td><code>UI\</code></td><td><code>MainWindow.xaml</code>, <code>Theme.xaml</code>, <code>Gui.ps1</code>, <code>Rows.cs</code> (filas de las tablas), icono</td></tr>
+    <tr><td><code>Build\</code></td><td><code>Launcher.cs</code>, <code>Build-Exe.ps1</code>, <code>app.manifest</code></td></tr>
+    <tr><td><code>USB\</code></td><td><code>Crear-USB-WindowsPE.ps1/.cmd</code>, <code>Crear-USB-KaliLive.ps1/.cmd</code> y <code>WinPE\</code> (<code>startnet.cmd</code> y <code>Menu-CyberKit.ps1</code> que van dentro de la imagen)</td></tr>
+    <tr><td><code>Tests\</code></td><td><code>Run-Tests.ps1</code></td></tr>
+    <tr><td><code>Docs\</code></td><td>Esta documentación</td></tr>
+    <tr><td><code>Dist\</code></td><td>Artefactos compilados (no se versiona)</td></tr>
+  </table>
+</section>
+
+<section id="modulos">
+  <h2>3. Módulos y funciones</h2>
+  <table>
+    <tr><th>Módulo</th><th>Responsabilidad</th><th>Funciones principales</th></tr>
+    <tr><td>Core</td><td>Rutas, versión, preferencias, registro, progreso y cuenta atrás, historial de rendimiento</td><td><code>Get-CkDataRoot</code>, <code>Write-CkLog</code>, <code>Set-CkProgress</code>, <code>Set-CkEta</code>, <code>Format-CkDuration</code>, <code>Get/Save-CkPerf</code>, <code>Get/Set-CkKitPath</code>, <code>Get/Save-CkPrefs</code></td></tr>
+    <tr><td>Catalog</td><td>Carga y validación del catálogo, dependencias, etiquetas, detección de lo instalado</td><td><code>Get-CkCatalog</code>, <code>Test-CkCatalog</code>, <code>Resolve-CkDependencies</code>, <code>Get-CkInstalledState</code></td></tr>
+    <tr><td>Install</td><td>Instalación, desinstalación y actualización en el sistema; lectura del progreso de winget</td><td><code>Install-CkTool</code>, <code>Uninstall-CkTool</code>, <code>Update-CkInstalled</code>, <code>Invoke-CkWinget</code>, <code>Install-CkModule</code></td></tr>
+    <tr><td>Portable</td><td>Resolución de la última versión, descarga con progreso, verificación, extracción, inventario e índice</td><td><code>Resolve-CkPortableSource</code>, <code>Save-CkDownload</code>, <code>Expand-CkArchive</code>, <code>Save-CkPortable</code>, <code>New-CkPortableIndex</code></td></tr>
+    <tr><td>Recipes</td><td>Consejos de los perfiles hechos automáticamente, WSL/Kali y revisión de seguridad</td><td><code>Install-CkRecipe</code>, <code>Invoke-CkWslScript</code>, <code>Get-CkSecurityChecks</code>, <code>Get-CkRecipeState</code>, <code>Open-CkRecipe</code></td></tr>
+    <tr><td>Vulns</td><td>NVD 2.0, CISA KEV, FIRST EPSS, KB instaladas, repositorios de referencia y análisis de versiones</td><td><code>Get-CkCveDetail</code>, <code>Get-CkCvesForVersion</code>, <code>Get-CkKev</code>, <code>Get-CkEpss</code>, <code>Invoke-CkVulnScan</code>, <code>Get-CkInstalledKbs</code>, <code>Get-CkVulnLinks</code>, <code>Test-CkSecurityText</code></td></tr>
+    <tr><td>Updates</td><td>Búsqueda, clasificación crítica/normal, descarga previa, lista de pendientes e instalación desde la descarga</td><td><code>Invoke-CkUpdateCycle</code>, <code>Get-CkUpdatePriority</code>, <code>Save-CkUpdateDownload</code>, <code>Install-CkUpdateDownloaded</code>, <code>Get/Set/Remove-CkPendingUpdate</code>, <code>Get-CkUpdates</code>, <code>Invoke-CkUpdateItem</code></td></tr>
+    <tr><td>Session</td><td>Instalaciones temporales y sesión en Windows Sandbox</td><td><code>Add-CkTempItem</code>, <code>Get-CkTempItems</code>, <code>Invoke-CkTempCleanup</code>, <code>Test-CkTempEligible</code>, <code>New-CkSandboxSession</code></td></tr>
+    <tr><td>Usb</td><td>Selección segura de memorias USB, escritura en bruto verificada, descarga y firma de Kali, ADK y particionado de persistencia</td><td><code>Get-CkUsbDisks</code>, <code>Select-CkUsbDisk</code>, <code>Clear-CkUsbDisk</code>, <code>Write-CkRawImage</code>, <code>Get-CkKaliRelease</code>, <code>Test-CkKaliSignature</code>, <code>Save-CkLargeFile</code>, <code>Get-CkAdk</code>, <code>Get-CkKaliPartScript</code></td></tr>
+    <tr><td>Batch</td><td>Procesa una selección (orden por dependencias, paso a portable de lo que no tiene instalador, índice del kit, resumen)</td><td><code>Invoke-CkBatch</code></td></tr>
+    <tr><td>UI\Gui.ps1</td><td>Ventana, filtros, detalle, trabajos en segundo plano, cola de actualizaciones, pantalla inicial</td><td><code>Show-CkGui</code>, <code>Start-CkWorker(Safe)</code>, <code>Invoke-CkTick</code>, <code>Get-CkUpdEta</code>, <code>Test-CkToolFree</code>, <code>Show-CkWelcome</code></td></tr>
+  </table>
+  <p>Todas las funciones públicas usan el prefijo <code>Ck</code>. Cada operación devuelve un objeto resultado <code>{ Id, Name, Status, Message, Url }</code> con <code>Status</code> ∈ OK, Error, Omitida, Web, Simulada.</p>
+</section>
+
+<section id="catalogo">
+  <h2>4. Catálogo y perfiles (esquema)</h2>
+  <h3>Herramienta (<code>tools.json</code>)</h3>
+  <table>
+    <tr><th>Campo</th><th>Uso</th></tr>
+    <tr><td><code>id</code>, <code>name</code>, <code>category</code>, <code>license</code>, <code>homepage</code> (https), <code>description</code></td><td>Obligatorios</td></tr>
+    <tr><td><code>vuln.cpe</code></td><td>Identificador CPE 2.3 sin versión (<code>cpe:2.3:a:7-zip:7-zip</code>) verificado contra NVD; lo usa el análisis de vulnerabilidades. 38 herramientas lo tienen</td></tr>
+    <tr><td><code>install</code></td><td><code>winget{id}</code> · <code>msstore{id}</code> · <code>psgallery{module}</code> · <code>feature{name}</code> · <code>page{url}</code> · <code>wslcore</code> · <code>wsldistro{distro}</code> · <code>wslapt{distro, packages[]}</code> · <code>recipe{recipe, …}</code> · <code>null</code></td></tr>
+    <tr><td><code>portable</code></td><td><code>github{repo, asset(regex), exe}</code> · <code>githubsource{repo, exe}</code> · <code>url{url, file, exe, sha256?, signer?}</code> · <code>psgallery{module}</code> · <code>page{url}</code> · <code>null</code></td></tr>
+    <tr><td><code>dependencies[]</code></td><td>Ids que se instalan antes (orden topológico)</td></tr>
+    <tr><td><code>requires</code>, <code>notes</code>, <code>warning</code>, <code>detect.path[]</code></td><td>Textos de la ficha; <code>warning</code> marca la herramienta con ⚠ y exige confirmación</td></tr>
+  </table>
+  <h3>Perfil (<code>profiles.json</code>)</h3>
+  <p><code>id</code>, <code>name</code>, <code>short</code>, <code>description</code> (cabecera), <code>detail</code> (pantalla inicial), <code>advice</code> (consejo), <code>tools[]</code> (orden de la vista) y <code>recommended[]</code> (se marcan al elegir el perfil). <code>Test-CkCatalog</code> valida tipos, formatos de ids, https, expresiones regulares, dependencias, que no haya herramientas huérfanas ni repetidas y que las recomendadas pertenezcan al perfil.</p>
+</section>
+
+<section id="instalar">
+  <h2>5. Modo instalable</h2>
+  <ul>
+    <li><b>winget / Microsoft Store</b>: <code>winget install --id X --exact --source winget|msstore --silent --accept-*-agreements --disable-interactivity</code>. La salida se lee <b>carácter a carácter</b> (winget redibuja la barra con <code>\r</code>) para obtener «x MB / y MB» y el porcentaje de instalación. Los códigos de salida se traducen (ya instalada, reinicio pendiente, otra instalación en curso, UAC cancelado…).</li>
+    <li><b>PowerShell Gallery</b>: <code>Install-Module -Scope CurrentUser</code>, en PowerShell 7 si está instalado (los módulos de Microsoft 365 lo recomiendan) o en Windows PowerShell; prepara antes el proveedor NuGet.</li>
+    <li><b>Características de Windows</b>: <code>Enable-WindowsOptionalFeature</code> en un proceso elevado (UAC); 3010 = reinicio pendiente.</li>
+    <li><b>Sin instalador</b>: si <code>install</code> es <code>null</code> o <code>page</code> pero hay descarga portable, <code>Invoke-CkBatch</code> la descarga en la carpeta del kit.</li>
+    <li><b>Web</b>: las de tipo <code>page</code> devuelven <code>Status = Web</code> y la interfaz ofrece abrir sus páginas al terminar.</li>
+    <li><b>Detección</b>: <code>winget export --include-versions</code> (una consulta para todo), carpetas de módulos de PowerShell, rutas de <code>detect.path</code> y estado de recetas/WSL.</li>
+  </ul>
+</section>
+
+<section id="portable">
+  <h2>6. Modo portable</h2>
+  <ol>
+    <li><b>Resolución</b>: GitHub <code>releases/latest</code> (asset por expresión regular; <code>digest</code> SHA-256 cuando GitHub lo publica), código fuente (<code>zipball</code>) o URL oficial fija.</li>
+    <li><b>Descarga</b> a una carpeta temporal de ruta corta (<code>%TEMP%\ckXXXXXXXX</code>), con progreso y cuenta atrás según la velocidad real; se rechaza una redirección a http.</li>
+    <li><b>Verificación</b>: SHA-256 frente a la publicada (si no coincide se descarta y se conserva la versión anterior); firma Authenticode anotada y, si el catálogo indica <code>signer</code>, exigida al ejecutable principal antes de sustituir nada.</li>
+    <li><b>Extracción</b>: zip (.NET, protegido contra rutas fuera de la carpeta), 7z (7-Zip o tar.exe), tar.gz, gz de un archivo; se «aplana» una carpeta raíz única.</li>
+    <li><b>Sustitución</b>: la versión anterior se renombra, la nueva se mueve con <code>robocopy /MOVE</code> (rutas largas, otra unidad) y la anterior se borra.</li>
+    <li><b>Inventario</b>: <code>Eureka_CyberKit-portables.json</code> (versión, fecha, origen, SHA-256, firma, ejecutable relativo) e <code>INDICE.html</code> con enlaces relativos.</li>
+  </ol>
+  <p>Los módulos de PowerShell se guardan con <code>Save-Module</code> en <code>&lt;kit&gt;\&lt;id&gt;</code>.</p>
+</section>
+
+<section id="recetas">
+  <h2>7. Recetas (consejos automatizados)</h2>
+  <table>
+    <tr><th>Receta</th><th>Qué hace</th><th>Detección / deshacer</th></tr>
+    <tr><td><code>sysmon-config</code></td><td>Descarga Sysmon de Sysinternals y la configuración de SwiftOnSecurity, valida el XML, exige firma de Microsoft y ejecuta <code>Sysmon64 -accepteula -i</code> (o <code>-c</code> si ya existe) elevado</td><td>Servicio <code>Sysmon64</code> / <code>Sysmon64 -u</code></td></tr>
+    <tr><td><code>sandbox-lab</code></td><td>Crea <code>Analisis-aislado.wsb</code>: sin red, vGPU, portapapeles, impresoras, micrófono ni cámara; <code>ProtectedClient</code>; kit y <i>Muestras</i> montados en solo lectura; acceso directo en el escritorio</td><td>Existe el .wsb / se borran .wsb y acceso (no las muestras)</td></tr>
+    <tr><td><code>firefox-osint</code></td><td><code>firefox -CreateProfile</code> + <code>user.js</code> (WebRTC y geolocalización desactivados, rastreo estricto, resistFingerprinting, aislamiento de primer nivel, sin guardar contraseñas ni telemetría) + acceso <code>-P OSINT-CyberKit -no-remote</code></td><td>Existe <code>user.js</code> / se quita el acceso</td></tr>
+    <tr><td><code>osint-vault</code></td><td>Bóveda de Obsidian en Documentos con Casos, Evidencias y plantillas (Hallazgo, Caso)</td><td>Existe la plantilla / no se borra (son datos del usuario)</td></tr>
+    <tr><td><code>security-check</code></td><td>11 comprobaciones sin administrador: Defender, firmas, PUA, ransomware, número de antivirus (SecurityCenter2), cortafuegos, UAC, cifrado (propiedad de shell BitLocker), integridad de memoria, Windows Update, gestor de contraseñas. Informe HTML con enlaces <code>ms-settings:</code> / <code>windowsdefender:</code></td><td>Fecha del último informe</td></tr>
+  </table>
+</section>
+
+<section id="kali">
+  <h2>8. Kali Linux en WSL</h2>
+  <ul>
+    <li><b>wslcore</b>: <code>wsl --install --no-distribution</code> elevado; si <code>wsl --status</code> no responde después, se pide reiniciar.</li>
+    <li><b>wsldistro</b>: <code>wsl --install -d kali-linux --no-launch</code>; si la distribución es de las antiguas de Store, se registra con <code>kali.exe install --root</code>. Después <code>apt-get update</code> como root.</li>
+    <li><b>wslapt</b>: el script de bash viaja en <b>base64</b> (<code>bash -c "echo … | base64 -d | bash"</code>) para evitar problemas de comillas y saltos de línea; <code>DEBIAN_FRONTEND=noninteractive</code>, <code>--force-confdef/confold</code>; si el lote falla, se reintenta paquete a paquete y se informan los que fallan. El progreso se calcula con «N newly installed», «Get:» y «Setting up».</li>
+    <li><b>Módulos del núcleo</b>: antes de cada uso de apt se instala <code>/etc/apt/preferences.d/eureka-cyberkit-wsl</code>, que impide <code>*-dkms</code>, <code>linux-image-*</code> y <code>linux-headers-*</code> (WSL usa el núcleo de Microsoft y no puede compilarlos). La función <code>ck_repair</code> purga los que hayan quedado a medias y ejecuta <code>dpkg --configure -a</code>. Motivo: <code>lime-forensics-dkms</code>, recomendado por <code>kali-tools-forensics</code>, dejaba dpkg roto y bloqueaba todas las instalaciones siguientes.</li>
+    <li><b>Resultado</b>: si un paquete del grupo falla se reintenta uno a uno; «ninguno instalado» o «parcial» se informan como error, con la lista de los que fallan.</li>
+    <li><b>Salida de wsl.exe</b>: <code>WSL_UTF8=1</code> para que sus mensajes salgan en UTF-8 en vez de UTF-16.</li>
+    <li><b>Detección</b>: <code>wsl --exec dpkg-query</code> (con <code>--exec</code>, porque <code>--</code> pasa por el intérprete de Linux y vaciaría <code>${Package}</code>) dentro de la distribución (todas instaladas = «Instalado en Kali», algunas = «Parcial»).</li>
+    <li><b>Paquetes</b>: 5 grupos (pentesting 29, malware 22, forense 12, OSINT 19, auditoría 9). Las pruebas <code>-Online</code> los buscan en <code>http.kali.org</code> y, si Kali está instalada, simulan su instalación con <code>apt-get install -s</code> para detectar dependencias rotas (como pasó con <code>zeek</code>).</li>
+  </ul>
+</section>
+
+<section id="actualizaciones">
+  <h2>9. Actualizaciones y cuenta atrás</h2>
+  <ol>
+    <li><b>Búsqueda</b> (al terminar la primera detección): <code>winget upgrade --include-unknown</code> una sola vez, buscando cada id del catálogo como palabra completa; si la tabla sale recortada (…), se confirma con <code>winget list --id --upgrade-available</code>. Kit: versión de GitHub frente al inventario, con caché de 6 horas (<code>Config\versiones-cache.json</code>).</li>
+    <li><b>Estimación</b> por elemento: winget = duración media guardada para ese paquete o 60 s; portable = tamaño / velocidad media + extracción (~60 MB/s) + 2 s. Se ordena de menor a mayor.</li>
+    <li><b>Ejecución</b> en un runspace propio; cada elemento fija <code>Eta</code> y <code>EtaAt</code>, que se refinan con el progreso real (bytes y velocidad de winget o de la descarga, porcentaje de instalación, paquetes de apt).</li>
+    <li><b>Cuenta atrás</b>: actual = <code>Eta − (ahora − EtaAt)</code>; en cola = actual + suma de estimaciones previas. La interfaz la recalcula cada segundo.</li>
+    <li><b>Bloqueo</b>: <code>Test-CkToolFree</code> antes de abrir, instalar, descargar o quitar: si se está actualizando, muestra el tiempo y la hora; si está en cola, ofrece usarla ya y aplazar su actualización.</li>
+    <li><b>Convivencia</b>: winget no admite dos instalaciones; <code>Start-CkWorkerSafe</code> pide parar tras el elemento actual, lanza la petición del usuario y reanuda las actualizaciones al acabar.</li>
+    <li><b>Aprendizaje</b>: duraciones y velocidad media en <code>Config\rendimiento.json</code> (media móvil, con mutex entre procesos).</li>
+  </ol>
+</section>
+
+<section id="temporal">
+  <h2>9 bis. Sesión temporal y Sandbox</h2>
+  <h3>Sesión temporal</h3>
+  <ol>
+    <li><b>Elegibles</b> (<code>Test-CkTempEligible</code>): paquetes de winget y Microsoft Store, módulos de PowerShell Gallery y las descargas al kit que hace el modo instalable cuando no hay instalador. No lo son WSL/Kali, características de Windows ni recetas (servicios, perfiles y datos del usuario); se avisa antes de instalar.</li>
+    <li><b>Anotación inmediata</b>: <code>Invoke-CkBatch -Temporary</code> toma la foto de lo instalado y del kit antes de empezar y, tras cada instalación correcta de algo que no estaba, escribe en <code>Config\sesion-temporal.json</code> (con mutex). Así el registro sobrevive a un cierre brusco.</li>
+    <li><b>Al cerrar</b>: el evento <i>Closing</i> pregunta Sí (quitar y cerrar) / No (conservar y olvidar el registro) / Cancelar. Con «Sí» se cancela el cierre, se lanza el trabajo <code>cleanup</code> (esperando a la actualización en curso si la hay) y, al terminar, la ventana se cierra sola.</li>
+    <li><b>Limpieza</b> (<code>Invoke-CkTempCleanup</code>): <code>winget uninstall</code> / <code>Uninstall-Module</code> / <code>Remove-CkPortable</code>; cada elemento quitado sale del registro; lo que falla se queda y se ofrece al abrir. Estimación: duración de desinstalaciones anteriores (<code>uninstall:&lt;id&gt;</code>) o 30 s; 3 s para el kit.</li>
+    <li><b>Al abrir</b>: si el registro tiene elementos, se ofrece limpiarlos.</li>
+  </ol>
+  <h3>Abrir en Sandbox</h3>
+  <p><code>New-CkSandboxSession</code> copia el programa (sin datos) a <code>Recetas\Sandbox-sesion\programa</code> con robocopy —la versión portable se ejecuta desde una carpeta temporal que se borra al cerrar— y crea <code>Eureka_CyberKit-Sandbox.wsb</code>: red activada, 4 GB de RAM, programa en <code>C:\CyberKit</code> (solo lectura), arranque en <code>C:\CyberKitArranque</code> y <code>C:\Intercambio</code> con escritura. El script de arranque fija <code>CFG_DATA</code> dentro del Sandbox, prepara winget con <code>Microsoft.WinGet.Client</code> y <code>Repair-WinGetPackageManager</code> (el Sandbox no lo trae) y abre la interfaz con la actualización automática desactivada.</p>
+</section>
+
+<section id="actualizaciones-v14">
+  <h2>9 ter. Actualizaciones críticas y en espera</h2>
+  <ol>
+    <li><b>Ciclo</b> (<code>Invoke-CkUpdateCycle</code>): busca con <code>Get-CkUpdates</code>, clasifica cada elemento con <code>Get-CkUpdatePriority</code> y guarda la lista en <code>Config\actualizaciones.json</code> (con mutex). Conserva el estado <i>Descargada</i> o <i>Pospuesta</i> de la búsqueda anterior si la versión nueva es la misma.</li>
+    <li><b>Prioridad</b>: crítica si las notas de la versión (<code>winget show</code> o el cuerpo de la versión de GitHub) cumplen <code>Test-CkSecurityText</code> (identificador CVE o palabras como <i>security</i>, <i>vulnerability</i>, <i>RCE</i>, <i>seguridad</i>) o si el producto tiene entradas en CISA KEV añadidas en los últimos 90 días.</li>
+    <li><b>Críticas</b>: van a la cola automática existente (<code>Start-CkUpdateWorker</code>), con su cuenta atrás y bloqueo.</li>
+    <li><b>Normales</b>: <code>Start-CkDownloadWorker</code> las descarga en otro runspace. winget: <code>winget download --download-directory</code> (instalador + manifiesto YAML, huella verificada por winget) en <code>&lt;datos&gt;\Actualizaciones\&lt;id&gt;</code>; portables: descarga con SHA-256. Estado <i>Descargada</i>.</li>
+    <li><b>Instalar desde la descarga</b> (<code>Install-CkUpdateDownloaded</code>): lee <code>InstallerType</code> y los modificadores <code>Silent</code>/<code>Custom</code> del manifiesto: msi/wix → <code>msiexec /i … /qn /norestart</code>; inno → <code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-</code>; nullsoft → <code>/S</code>; burn → <code>/quiet /norestart</code>; exe con modificador declarado. Tipos desconocidos, código distinto de 0/3010/1641 o descarga desaparecida → <code>winget upgrade</code>. Portables → <code>Save-CkPortable -LocalFile</code>, que reutiliza la verificación de firma y la sustitución atómica.</li>
+    <li>Al terminar bien, <code>Remove-CkPendingUpdate</code> quita la entrada y borra su carpeta de descarga (solo si está dentro de <code>Actualizaciones\</code>).</li>
+  </ol>
+</section>
+
+<section id="vulnerabilidades">
+  <h2>9 quater. Vulnerabilidades y parches</h2>
+  <ul>
+    <li><b>NVD API 2.0</b> (<code>Invoke-CkNvd</code>): una petición cada 6,5 s sin clave (límite público) o con <code>NVD_API_KEY</code>; reintentos ante 403/429/503. La respuesta se decodifica siempre en UTF-8 (<code>Invoke-CkJson</code>): PowerShell 5.1 la leía como ISO-8859-1 y rompía las tildes de las descripciones en español.</li>
+    <li><b>Versión a CPE</b>: <code>ConvertTo-CkNvdVersion</code> quita prefijos («v», «Instalada») y, en versiones de cuatro partes, los ceros finales (<code>24.08.0.0</code> → <code>24.08</code>); consulta <code>virtualMatchString=cpe:…:versión</code>. Caché en <code>Config\nvd-versiones.json</code>.</li>
+    <li><b>CISA KEV</b>: catálogo JSON completo con caché de 24 h; <b>FIRST EPSS</b>: lotes de 50 CVE.</li>
+    <li><b>Análisis</b> (<code>Invoke-CkVulnScan</code>, trabajo <code>vulnscan</code>): versiones de lo instalado (<code>winget export</code>) y del inventario del kit para las herramientas con <code>vuln.cpe</code>; veredicto por fila. Añade el número de paquetes de Kali con actualización pendiente.</li>
+    <li><b>KB</b>: <code>Get-HotFix</code>; enlace a <code>catalog.update.microsoft.com/Search.aspx?q=KB…</code> y a la guía de MSRC.</li>
+    <li>La consulta de un CVE se hace en un runspace (<code>Start-CkQuery</code>) para no congelar la ventana; el resultado vuelve por el temporizador de 200 ms.</li>
+  </ul>
+</section>
+
+<section id="desinstalacion">
+  <h2>9 quinquies. Desinstalación silenciosa</h2>
+  <p>Muchos desinstaladores (Burp Suite con install4j, Inno Setup, NSIS) abren un asistente aunque winget pida <code>--silent</code>. <code>Uninstall-CkSilent</code> busca la entrada en <code>HKLM/HKCU\…\Uninstall</code> (por el nombre que da winget) y decide:</p>
+  <table>
+    <tr><th>Instalador</th><th>Cómo se detecta</th><th>Orden</th></tr>
+    <tr><td>Declarado por el fabricante</td><td><code>QuietUninstallString</code></td><td>Tal cual</td></tr>
+    <tr><td>MSI</td><td><code>WindowsInstaller=1</code></td><td><code>msiexec /x {GUID} /qn /norestart</code></td></tr>
+    <tr><td>Inno Setup</td><td>clave <code>…_is1</code> o <code>unins000.exe</code></td><td><code>/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-</code></td></tr>
+    <tr><td>install4j</td><td>carpeta <code>.install4j</code></td><td><code>-q</code></td></tr>
+    <tr><td>WiX Burn</td><td>orden con <code>/uninstall</code> desde <code>Package Cache</code></td><td>la misma orden + <code>/quiet /norestart</code></td></tr>
+    <tr><td>NSIS</td><td>resto de <code>uninst*.exe</code></td><td><code>/S</code></td></tr>
+    <tr><td>Ninguno</td><td>—</td><td><code>winget uninstall --silent</code> con reintentos si hay otra instalación</td></tr>
+  </table>
+  <p><b>Automática frente a pedida por el usuario.</b> <code>Uninstall-CkTool</code> sin <code>-Interactive</code> (sesión temporal, limpieza al cerrar, consola) arranca <code>Start-CkWindowGuard</code>: un runspace que cada 400 ms cierra cualquier proceso nuevo con ventana visible cuyo título o ruta parezca de instalación/desinstalación, que viva en la carpeta del programa o en %TEMP%; si una entrada del registro no tiene modo silencioso reconocible, no se ejecuta nada y el resultado es «requiere desinstalación manual». Solo el botón Desinstalar de la ficha pasa <code>-Interactive</code> y permite, como último recurso, el asistente del programa. Firefox y Thunderbird (<code>uninstall\helper.exe</code>) se reconocen como NSIS (<code>/S</code>).</p>
+  <p>Límite de 15 minutos por desinstalador; después se espera hasta 3 minutos a que su entrada desaparezca del registro (los NSIS se copian a %TEMP% y siguen trabajando). «Paquete no encontrado» cuenta como desinstalado.</p>
+  <p><b>Barra con porcentaje.</b> Los desinstaladores silenciosos no informan de su avance, así que <code>Start-CkTimedProgress</code> (Core) estima el porcentaje con lo que tardó esa misma desinstalación otras veces (clave <code>uninstall:&lt;id&gt;</code> del historial de duraciones; 30 s si es la primera). El porcentaje sube con el tiempo y <b>se queda en 95 % hasta que el desinstalador termina de verdad</b>; entonces pasa a 100 %. En la interfaz lo actualiza un runspace sobre <code>Percent</code>/<code>Text</code>; en consola, <code>Write-Progress</code> desde los bucles de espera. <code>Set-CkOverallSpan</code> reparte la barra general entre los elementos de la limpieza, de modo que también avanza dentro de cada desinstalación.</p>
+</section>
+
+<section id="usb">
+  <h2>9 sexies. USB de arranque</h2>
+  <h3>Selección del disco (común)</h3>
+  <p><code>Get-CkUsbDisks</code> solo devuelve discos con <code>BusType = USB</code>, que no sean de arranque ni de sistema. <code>Select-CkUsbDisk</code> exige el número y la palabra <b>BORRAR</b>; <code>Clear-CkUsbDisk</code> vuelve a comprobar bus, tamaño y que no sea de sistema justo antes de borrar. El modo <code>-PermitirVirtual</code> (solo pruebas) admite además discos VHD, y <code>-ConfirmadoPrueba</code> solo omite la pregunta si el disco es un VHD.</p>
+  <h3>Windows PE</h3>
+  <ol>
+    <li><code>copype amd64</code> con el entorno del ADK (<code>DandISetEnv.bat</code>); DISM del ADK monta <code>boot.wim</code>.</li>
+    <li>Paquetes: WMI, NetFx, Scripting, PowerShell, StorageWMI, DismCmdlets, EnhancedStorage y SecureStartup (+ es-es si existe), teclado español.</li>
+    <li>Menú y <code>startnet.cmd</code>; <code>SanPolicy=3</code> (OfflineAll) en <code>SYSTEM\ControlSet001\Services\partmgr\Parameters</code> de la imagen.</li>
+    <li><code>MakeWinPEMedia /ISO /bootex</code> si el ADK es ≥ 10.1.26100.2454 (gestor de arranque de la Windows UEFI CA 2023).</li>
+    <li>Memoria MBR: FAT32 2 GB activa (copia de la ISO + <code>bootsect /nt60 /mbr</code>) y NTFS con programa, kit, Evidencias y LEEME.</li>
+  </ol>
+  <h3>Kali Live</h3>
+  <ol>
+    <li><code>SHA256SUMS</code> + <code>SHA256SUMS.gpg</code> + clave <code>archive-key.asc</code> en un <i>homedir</i> temporal de GnuPG; se exige la huella <code>827C8569F2518CC677FECA1AED65462EC8D5E4C5</code> y <code>VALIDSIG</code>. La huella buena de la ISO sale del fichero firmado.</li>
+    <li>Descarga con un trabajo BITS persistente (nombre <i>Eureka_CyberKit</i>): si se interrumpe, la siguiente ejecución lo reanuda.</li>
+    <li><code>Write-CkRawImage</code>: <code>CreateFile(\\.\PhysicalDriveN)</code> con <code>FILE_FLAG_WRITE_THROUGH</code>, bloques de 4 MB alineados a 512 bytes, y relectura de exactamente el tamaño de la ISO para comparar SHA-256.</li>
+    <li><code>wsl --mount \\.\PHYSICALDRIVEN --bare</code> y, en Kali, el script de <code>Get-CkKaliPartScript</code>: localiza el disco por su tamaño exacto, añade con <code>fdisk</code> (parted no admite la tabla híbrida de la ISO, cuyas particiones 1 y 2 se solapan) la partición 3 <code>persistence</code> ext4 con <code>persistence.conf</code> «/ union» y la 4 <code>CK_KIT</code> exFAT de tipo 07 (Windows no asigna letra a las de tipo 83).</li>
+  </ol>
+</section>
+<section id="v15">
+  <h2>9 septies. Novedades técnicas de la 1.5.0</h2>
+  <ul>
+    <li><b>Tareas en paralelo</b> (<code>UI\Gui.ps1</code>):
+      <ul>
+        <li><code>$G.Jobs</code> sustituye al trabajo único y <code>$G.Queue</code> guarda los pendientes.</li>
+        <li><code>Get-CkJobLane</code> clasifica cada trabajo. «free» es para portables, <code>vulnscan</code>, <code>verify</code>, <code>vmcreate</code> y simulaciones, hasta 3 a la vez. «install» es para lo que ejecuta instaladores, uno a la vez.</li>
+        <li><code>Start-CkQueuedJob</code> arranca lo que espera en cuanto queda sitio.</li>
+        <li><code>Write-CkLog</code> reintenta si el archivo de registro está ocupado.</li>
+      </ul></li>
+    <li><b>Diagnostics.psm1</b>:
+      <ul>
+        <li><code>Get-CkErrorHelp</code>: 16 reglas (patrón → causa y solución).</li>
+        <li><code>Get-CkErrorEvidence</code>: líneas del registro y el paso del MSI anterior a «Return value 3» en el registro de winget.</li>
+        <li><code>Protect-CkPrivateText</code>: quita equipo, usuario y perfil.</li>
+        <li><code>Get-CkErrorReport</code>: informe para la IA.</li>
+      </ul>
+      La ventana «ⓘ Por qué ha fallado» se abre desde el detalle de la herramienta. <code>DispatcherUnhandledException</code> registra cualquier excepción de la interfaz sin cerrarla.</li>
+    <li><b>Verify.psm1</b>:
+      <ul>
+        <li><code>Test-CkDownload</code> devuelve las comprobaciones (OK/AVISO/FALLO/INFO) y el veredicto.</li>
+        <li><code>Get-CkPublishedSha256</code> obtiene el <code>digest</code> del archivo en la última versión de GitHub.</li>
+        <li><code>Invoke-CkDefenderScan</code> usa <code>MpCmdRun -Scan -ScanType 3</code>, sin desactivar nada ni excluir.</li>
+        <li><code>Get-CkDefenderDetections</code>.</li>
+        <li><code>Get-CkVirusTotalReport</code>: solo con <code>VT_API_KEY</code>, y solo envía la huella.</li>
+      </ul></li>
+    <li><b>Vm.psm1</b>:
+      <ul>
+        <li><code>Get-CkVmBackends</code>.</li>
+        <li><code>Save-CkKaliVmImage</code>: SHA256SUMS firmado + SHA-256, BITS reanudable, extracción con <code>tar.exe</code> o 7-Zip, y el <code>.7z</code> en caché.</li>
+        <li><code>New-CkKaliVm</code>:
+          <ul>
+            <li>VirtualBox: <code>registervm</code>, <code>--cableconnected1 off</code>, <code>sharedfolder</code> evidencias <code>--readonly</code> y resultados, e instantánea «limpia».</li>
+            <li>Hyper-V: Generación 2, Secure Boot desactivado (la imagen oficial de Kali para Hyper-V no trae un cargador firmado: «The unsigned image's hash is not allowed»), adaptador desconectado, sesión mejorada y punto de control «limpia».</li>
+          </ul></li>
+        <li><code>Restore-CkVmClean</code>, <code>Enable-CkVmNetwork</code>, <code>Remove-CkVm</code>.</li>
+        <li>Registro <code>Config\maquinas.json</code>. <code>Get-CkVmRecord</code> rechaza cualquier máquina que no se llame «Eureka-…» o no esté registrada.</li>
+        <li>Custodia en <code>Maquinas\&lt;nombre&gt;\custodia.csv</code>.</li>
+      </ul></li>
+    <li><b>Core</b>: <code>Get-CkSha256</code> con .NET (E-001 en <code>REGISTRO-DE-ERRORES.md</code>).</li>
+    <li><b>Batch</b>:
+      <ul>
+        <li>La sesión temporal anota antes de instalar (E-004).</li>
+        <li>Unidad del kit inexistente: mensaje claro (E-005).</li>
+      </ul></li>
+    <li><b>Catalog</b>:
+      <ul>
+        <li>Perfil <code>custom</code> («Mi selección»), leído de <code>Config\perfil-personalizado.json</code>.</li>
+        <li>Requisito <code>needs: ["vbscript"]</code>, comprobado por <code>Install-CkTool</code>.</li>
+        <li><code>Get-CkInstalledState</code> lanza <code>winget export</code> en paralelo con recetas y WSL, y la interfaz muestra primero <code>Config\estado-instalado.json</code>.</li>
+      </ul></li>
+  </ul>
+</section>
+
+<section id="interfaz">
+  <h2>10. Interfaz y concurrencia</h2>
+  <p>Una ventana con seis vistas (bienvenida, herramientas, kit, actualizaciones, vulnerabilidades y ayuda). El hilo de WPF nunca bloquea: los trabajos se ejecutan en runspaces que importan los módulos y escriben en una tabla sincronizada (cola de registro, porcentaje, ETA, cancelación). Un <code>DispatcherTimer</code> de 200 ms vacía las colas y actualiza progreso y estados. Las filas son clases C# compiladas en memoria (<code>Rows.cs</code>, <code>INotifyPropertyChanged</code>) porque Smart App Control bloquea las DLL sin firmar escritas en disco. Tema claro/oscuro cambiando los pinceles de los recursos y la barra de título con <code>DwmSetWindowAttribute</code>.</p>
+</section>
+
+<section id="datos">
+  <h2>11. Datos locales</h2>
+  <table>
+    <tr><th>Ubicación</th><th>Cuándo</th></tr>
+    <tr><td>Junto al <code>.exe</code>, en <code>Eureka_CyberKit_Datos\</code></td><td>Versión portable (variable <code>CFG_DATA</code>)</td></tr>
+    <tr><td><code>%LOCALAPPDATA%\Eureka_CyberKit\</code></td><td>Versión instalada (marca <code>instalado.txt</code>)</td></tr>
+    <tr><td>Carpeta del programa</td><td>Ejecutado desde la carpeta descomprimida</td></tr>
+  </table>
+  <p>Subcarpetas: <code>Config\</code> (preferencias, rendimiento, caché de versiones), <code>Registros\</code> (registro diario), <code>Kit\</code> (kit portable por defecto), <code>Exportaciones\</code> (CSV, informes de revisión), <code>Recetas\</code> (Sysmon, laboratorio). No se envía ningún dato a terceros salvo las consultas necesarias a winget, GitHub y las webs oficiales de descarga.</p>
+</section>
+
+<section id="seguridad">
+  <h2>12. Modelo de seguridad</h2>
+  <ul>
+    <li>No necesita administrador; cada instalador o receta pide elevación solo cuando la requiere.</li>
+    <li>Solo fuentes oficiales y https; SHA-256 verificada cuando el origen la publica; y, en las descargas directas que no publican huella, <b>firmante Authenticode exigido</b> (campo <code>portable.signer</code>: Microsoft, Malwarebytes, Kaspersky, O&amp;O, Simon Tatham) comprobado antes de sustituir la versión anterior. Sin firma solo quedan DeepBlueCLI, John the Ripper y pestudio, que se publican así.</li>
+    <li>Extracciones protegidas contra rutas fuera de la carpeta; nombres de módulos, paquetes y distribuciones validados con expresiones regulares antes de usarlos en comandos.</li>
+    <li>Nunca desactiva Microsoft Defender ni crea exclusiones; las herramientas ofensivas piden confirmación de uso autorizado.</li>
+    <li>El lanzador junto a la carpeta verifica la huella SHA-256 de cada archivo de código antes de arrancar; los programas del sistema se llaman con ruta completa y con el directorio de trabajo en <code>System32</code>.</li>
+    <li>El token opcional <code>GITHUB_TOKEN</code> solo se lee del entorno y no se guarda.</li>
+    <li>La revisión de seguridad es de solo lectura.</li>
+  </ul>
+</section>
+
+<section id="consola">
+  <h2>13. Modo consola</h2>
+  <pre>Eureka_CyberKit.cmd -SinInterfaz -Listar [-Perfil id]
+Eureka_CyberKit.cmd -SinInterfaz -Perfil blue|red|malware|grc|osint|home [-Recomendadas] [-Herramientas a,b] -Modo Instalar|Portable [-Destino carpeta] [-Simular]
+Eureka_CyberKit.cmd -SinInterfaz -Actualizar [-Destino carpeta] [-Simular]</pre>
+  <p>Código de salida 0 si todo fue bien y 1 si alguna herramienta falló. <code>-Actualizar</code> aplica las actualizaciones de winget y del kit y, si Kali está instalado, <code>apt full-upgrade</code>.</p>
+</section>
+
+<section id="compilacion">
+  <h2>14. Compilación y distribución</h2>
+  <p><code>Build\Build-Exe.ps1</code> genera, con el compilador de C# de Windows:</p>
+  <table>
+    <tr><th>Artefacto</th><th>Símbolo</th><th>Comportamiento</th></tr>
+    <tr><td><code>Eureka_CyberKit.exe</code></td><td>—</td><td>Va junto a la carpeta; lista de huellas SHA-256 incrustada (<code>manifest.txt</code>) y verificación antes de arrancar</td></tr>
+    <tr><td><code>Dist\Eureka_CyberKit_Portable.exe</code></td><td><code>SINGLEFILE</code></td><td>Lleva <code>payload.zip</code>; lo extrae en <code>%LOCALAPPDATA%\Eureka_CyberKit\run-&lt;guid&gt;</code>, lo ejecuta y lo borra; datos junto al .exe</td></tr>
+    <tr><td><code>Dist\Eureka_CyberKit_Setup.exe</code></td><td><code>SETUP</code></td><td>Instala por usuario en <code>%LOCALAPPDATA%\Programs</code>, accesos directos, entrada en HKCU\…\Uninstall; <code>/silencioso</code>, <code>/escritorio</code>, <code>/desinstalar</code></td></tr>
+    <tr><td><code>Dist\Eureka_CyberKit_USB_WindowsPE.zip</code> / <code>…_USB_KaliLive.zip</code></td><td>—</td><td>Programa completo + <code>Crear-USB-*.cmd</code> en la raíz. Ni Windows PE (licencia) ni la ISO de Kali (4,4 GB, por encima del límite de 2 GB de GitHub) se redistribuyen: se generan o descargan en el equipo del usuario desde las fuentes oficiales</td></tr>
+    <tr><td><code>Dist\Eureka_CyberKit.zip</code> y <code>MANIFIESTO-vX.txt</code></td><td>—</td><td>Carpeta completa y huellas de todos los artefactos</td></tr>
+  </table>
+  <p>Firma opcional con <code>-CertificateThumbprint</code>. Sin firma, Smart App Control puede bloquear los .exe (usa <code>Eureka_CyberKit.cmd</code>). Los .ps1/.psm1 deben guardarse en UTF-8 <b>con BOM</b> (PowerShell 5.1).</p>
+</section>
+
+<section id="pruebas">
+  <h2>15. Pruebas</h2>
+  <p><code>Tests\Run-Tests.ps1</code> (sin red: 31 pruebas, incluidas sesión temporal, Sandbox, firmante exigido, actualizaciones pendientes, CPE, prioridad y códigos de winget; con <code>-Online -Winget</code> y Kali instalada: unas 175). Resultados completos en el <a href="Informe-de-pruebas.html">informe de pruebas</a>: sintaxis y BOM, catálogo, perfiles con detalle y consejos implementados, dependencias (WSL → Kali → paquete), avisos de herramientas ofensivas, XAML y controles usados, descarga <code>file://</code> con aplanado, rechazo por SHA-256 incorrecta, gz, índice, simulaciones, revisión de seguridad, formato de la cuenta atrás y lectura de tamaños de winget. <code>-Online</code> comprueba cada fuente portable, los paquetes de Kali en el índice oficial y la configuración de Sysmon; <code>-Winget</code>, cada identificador de winget.</p>
+</section>
+
+<section id="mantenimiento">
+  <h2>16. Mantenimiento y ampliación</h2>
+  <ul>
+    <li><b>Añadir una herramienta</b>: entrada en <code>tools.json</code> + id en uno o varios perfiles; pasar <code>Run-Tests.ps1 -Online -Winget</code>; recompilar.</li>
+    <li><b>Nueva receta</b>: función <code>Install-Ck…</code> en <code>Recipes.psm1</code>, caso en <code>Install-CkRecipe</code>, <code>Get-CkRecipeState</code>, <code>Uninstall-CkRecipe</code> y <code>Open-CkRecipe</code>, y su nombre en <code>$script:Recipes</code> de Catalog.</li>
+    <li><b>Cambio de nombre de un asset</b> en GitHub: ajustar la expresión regular <code>asset</code>; la prueba <code>-Online</code> lo detecta.</li>
+    <li><b>Versión</b>: <code>$script:Version</code> en Core y <code>Version</code>/<code>AssemblyVersion</code> en <code>Launcher.cs</code>; anotar en <code>CHANGELOG.md</code>.</li>
+  </ul>
+</section>
+
+<section id="limites">
+  <h2>17. Limitaciones conocidas</h2>
+  <ul>
+    <li>WSL, Kali y el paquete de auditoría se han probado de verdad; los demás paquetes de Kali solo se han validado con apt (sin instalar) y las recetas de Windows (Sysmon, Firefox, Obsidian, laboratorio) siguen sin ejecutarse de verdad; ver la <a href="Bitacora-simulacion.html">bitácora</a>.</li>
+    <li>La cuenta atrás es una estimación que se recalcula con el avance real; la fase de instalación de winget no informa de progreso y se estima con el historial.</li>
+    <li>Las herramientas abiertas fuera de Eureka_CyberKit (menú Inicio) no se pueden bloquear durante su actualización.</li>
+    <li>winget puede ofrecer versiones antiguas de algunos paquetes (Nmap, IDA Free); se indica en su ficha.</li>
+    <li>Microsoft Defender bloquea parte de las herramientas ofensivas en Windows; se recomienda Kali o una máquina de laboratorio.</li>
+    <li>Las actualizaciones de Kali no se aplican al iniciar (pueden tardar mucho); se hacen con «Actualizar lo instalado».</li>
+    <li>Sesión temporal: algunos desinstaladores piden permiso de administrador, dejan restos o piden reiniciar; si el equipo se apaga, la limpieza se ofrece al volver a abrir.</li>
+    <li>La preparación de winget dentro del Sandbox depende de PowerShell Gallery y de Internet.</li>
+    <li>USB de arranque: el particionado, la escritura en bruto y la generación de Windows PE se han probado sobre imágenes y discos virtuales; el arranque en un PC físico debe comprobarse en cada modelo (firmware, arranque seguro). El bloqueo de escritura de Windows PE es lógico, no un bloqueador hardware.</li>
+    <li>El análisis de vulnerabilidades depende de que NVD tenga CPE para el producto y la versión; un «sin vulnerabilidades publicadas» no garantiza que no existan.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

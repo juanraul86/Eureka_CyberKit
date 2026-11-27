@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USB Windows PE · Eureka_CyberKit</title>
+<meta name="description" content="Guía del USB de arranque de Eureka_CyberKit con Windows PE: creación con el Windows ADK, arranque seguro con la CA 2023, discos en solo lectura y registro de custodia.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>USB de arranque · Windows PE</h1>
+  <p>Eureka_CyberKit 1.5.0 · <code style="color:inherit;background:transparent;border:0">Eureka_CyberKit_USB_WindowsPE.zip</code> · respuesta a incidentes sin arrancar el Windows del equipo</p>
+  <nav><a href="index.html">Inicio</a><a href="Version-Instalable.html">Instalable</a><a href="Version-Portable.html">Portable</a><a href="Version-USB-WindowsPE.html">USB Windows PE</a><a href="Version-USB-KaliLive.html">USB Kali Live</a><a href="Estudio-USB-de-arranque.html">Estudio previo</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
+</header>
+<main>
+<p class="note"><b>Experimental en la 1.5.0.</b> La ISO se genera correctamente, pero en las pruebas no arranca en Hyper-V, ni con Secure Boot ni sin él. Está pendiente de diagnóstico y de probar en un equipo físico (E-008 en el registro de errores). Para un USB de arranque fiable usa de momento el de Kali Live.</p>
+
+<section>
+  <h2>Para quién es</h2>
+  <p>Para quien tiene que revisar un equipo Windows que no debe (o no puede) arrancar su propio sistema: sospecha de compromiso, ransomware, equipo que no arranca, recogida de evidencias o desbloqueo de BitLocker con la clave de recuperación. Arranca un Windows mínimo desde la memoria, con tu kit portable al lado y los discos internos <b>desconectados</b> hasta que tú decidas conectarlos en solo lectura.</p>
+  <div class="kv">
+    <b>Qué se publica</b><span>El asistente (programa completo + <code>Crear-USB-WindowsPE.cmd</code>). La imagen de Windows PE <b>no</b> se publica: su licencia no permite redistribuirla, así que el asistente la genera en tu equipo con el Windows ADK oficial de Microsoft</span>
+    <b>Memoria</b><span>8 GB como mínimo (16 GB o más si llevas un kit grande). Se borra entera</span>
+    <b>Particiones</b><span><code>CK_ARRANQUE</code> FAT32 de 2 GB (arranque UEFI y BIOS) · <code>CK_KIT</code> NTFS con el resto: programa, <code>Kit</code>, <code>Evidencias</code> y <code>LEEME.txt</code></span>
+    <b>Equipos destino</b><span>PC de 64 bits con UEFI (con o sin arranque seguro) o BIOS clásica</span>
+  </div>
+</section>
+
+<section>
+  <h2>Crear la memoria</h2>
+  <ol>
+    <li>Descarga y descomprime <code>Eureka_CyberKit_USB_WindowsPE.zip</code> (o, desde Eureka_CyberKit, pestaña <b>Kit portable descargado</b> → <b>USB de arranque · Windows PE…</b>).</li>
+    <li>Prepara antes tu kit portable con las herramientas que quieras llevar (se copia la carpeta del kit actual).</li>
+    <li>Conecta la memoria y ejecuta <code>Crear-USB-WindowsPE.cmd</code>. Pide permiso de administrador.</li>
+    <li>Si no tienes el <b>Windows ADK</b> y su <b>complemento Windows PE</b>, te ofrece instalarlos con winget (descarga oficial de Microsoft, unos 4 GB, una sola vez).</li>
+    <li>El asistente genera la imagen (unos 5–10 minutos), te muestra <b>solo las memorias USB</b> conectadas y te pide el número del disco y escribir <b>BORRAR</b>. Los discos internos nunca aparecen.</li>
+    <li>Copia el arranque, el programa y el kit, y deja un <code>LEEME.txt</code> con la fecha, la versión del ADK y la huella SHA-256 de la imagen.</li>
+  </ol>
+  <p>Solo la imagen ISO (para máquinas virtuales o para grabarla con otra herramienta):</p>
+  <pre>powershell -ExecutionPolicy Bypass -File USB\Crear-USB-WindowsPE.ps1 -SoloIso
+powershell -ExecutionPolicy Bypass -File USB\Crear-USB-WindowsPE.ps1 -Disco 4 -Kit E:\KitBlue</pre>
+</section>
+
+<section>
+  <h2>Arranque seguro (Secure Boot) y la CA de 2023</h2>
+  <p>El certificado «Microsoft Windows Production PCA 2011» con el que se firmaban los gestores de arranque caducó en octubre de 2026 y los equipos actualizados van retirando su confianza. Con <b>ADK 10.1.26100.2454 o posterior</b> el asistente usa <code>MakeWinPEMedia /bootex</code>, que genera el arranque firmado con la nueva <b>Windows UEFI CA 2023</b>. Con un ADK más antiguo avisa de que la memoria puede no arrancar en equipos ya actualizados. No hace falta desactivar el arranque seguro.</p>
+</section>
+
+<section>
+  <h2>Usarla</h2>
+  <ol>
+    <li>Arranca el equipo desde la memoria (menú de arranque del fabricante: F12, F11, F8, Esc…).</li>
+    <li>Se abre el menú de Eureka_CyberKit:</li>
+  </ol>
+  <table>
+    <tr><th>Opción</th><th>Qué hace</th></tr>
+    <tr><td>1. Herramientas del kit</td><td>Lista las herramientas del kit con ejecutable y las abre. Windows PE no tiene escritorio completo: funcionan las de consola y muchas gráficas sencillas.</td></tr>
+    <tr><td>2. Ver discos</td><td>Discos con bus, tamaño, estado y si son de solo lectura.</td></tr>
+    <tr><td>3. Conectar en SOLO LECTURA</td><td>Marca el disco como de solo lectura y lo pone en línea, para analizarlo sin modificarlo.</td></tr>
+    <tr><td>4. Desbloquear BitLocker</td><td>Con la clave de recuperación de 48 dígitos (no se anota en el registro).</td></tr>
+    <tr><td>5. Huella SHA-256</td><td>De un archivo o de un disco completo (<code>\\.\PhysicalDriveN</code>), para la cadena de custodia.</td></tr>
+    <tr><td>6. Conectar CON ESCRITURA</td><td>Solo para el disco de destino de evidencias; pide escribir ESCRIBIR.</td></tr>
+    <tr><td>7. Nota</td><td>Añade una anotación con fecha y hora al registro.</td></tr>
+    <tr><td>8 / 9</td><td>PowerShell y símbolo del sistema.</td></tr>
+  </table>
+  <p>Todo queda anotado con fecha y hora en <code>CK_KIT\Evidencias\registro-&lt;fecha&gt;.txt</code>.</p>
+</section>
+
+<section>
+  <h2>Garantías forenses y sus límites</h2>
+  <ul>
+    <li><b>Directiva SAN «OfflineAll»</b> grabada en la imagen: al arrancar, solo el disco de arranque queda en línea; los internos y cualquier otro disco quedan desconectados y no se montan ni se escriben.</li>
+    <li>Conectar en solo lectura usa el atributo de disco de solo lectura de Windows. Es una protección lógica, no un bloqueador de escritura físico: para pericias judiciales usa además un bloqueador hardware.</li>
+    <li>Windows PE se ejecuta en memoria y no usa el archivo de paginación del equipo.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Componentes incluidos en la imagen</h2>
+  <p>WMI, .NET Framework, scripting, PowerShell, cmdlets de almacenamiento y DISM, almacenamiento mejorado y BitLocker (SecureStartup), con idioma español si el ADK lo trae y teclado español.</p>
+</section>
+
+<section>
+  <h2>Problemas frecuentes</h2>
+  <table>
+    <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>No aparece ninguna memoria en el asistente</td><td>Solo se ofrecen discos en bus USB que no sean de arranque ni de sistema. Algunos discos externos NVMe/Thunderbolt no se identifican como USB: usa una memoria USB normal.</td></tr>
+    <tr><td>El equipo no arranca desde la memoria con arranque seguro</td><td>Revisa en <code>LEEME.txt</code> si se creó con la CA 2023. Si dice CA 2011, actualiza el ADK y vuelve a crearla.</td></tr>
+    <tr><td>No veo el disco interno</td><td>Es lo esperado: está desconectado. Usa la opción 3.</td></tr>
+  </table>
+</section>
+
+</main>
+</body>
+</html>
