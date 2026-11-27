@@ -1,4 +1,4 @@
-﻿# Registro de errores de Eureka_CyberKit
+# Registro de errores de Eureka_CyberKit
 
 Cada error corregido se documenta con todo detalle:
 
@@ -147,29 +147,35 @@ El instalador usa un script VBScript. Windows está retirando VBScript: ya es un
 
 ---
 
-## E-008 · La ISO de Windows PE no arranca en Hyper-V (abierto)
+## E-008 · La ISO de Windows PE no arrancaba sola: «The boot loader failed»
 
 | | |
 |---|---|
 | Gravedad | Media |
-| Versiones afectadas | 1.4.0 – 1.5.0 |
-| Estado | **Abierto**: el USB de Windows PE se publica como experimental |
+| Versiones afectadas | 1.4.0 – 1.5.0 (primera publicación del 27/11/2026) |
+| Corregido en | 1.5.0 (entregables actualizados el 27/11/2026) |
 
-**Qué pasa.** En una máquina de generación 2 de Hyper-V, el firmware muestra «The boot loader failed» al arrancar la ISO.
+**Qué pasaba.** En una máquina de generación 2 de Hyper-V, el firmware mostraba «The boot loader failed». Fallaba igual con y sin Secure Boot.
 
-**Qué se ha descartado.**
-- El aviso «Press any key to boot from CD»: ya se genera con la variante *noprompt*.
-- Los certificados: falla igual con Secure Boot (plantillas Microsoft Windows y UEFI CA) **y sin Secure Boot**.
-- La estructura de la ISO: tiene `bootx64.efi`, BCD y `sources\boot.wim`.
+**Por qué.**
+- La ISO pedía «Press any key to boot from CD or DVD». Nadie pulsaba la tecla, así que el cargador terminaba sin arrancar.
+- El asistente sí intentaba usar la variante sin aviso (`efisys_noprompt_EX.bin`), pero la buscaba en la carpeta `fwfiles`. Las versiones actuales del ADK usan `bootbins`, así que la sustitución no hacía nada y no avisaba.
 
-**Siguiente paso (1.5.1).**
-1. Generar la ISO con la firma de 2011 (`-Forzar2011`) para aislar el cargador de 2023 (`/bootex`).
-2. Probar el USB en un equipo físico.
+**Cómo se encontró.** Se montaron variantes de la misma ISO con `oscdimg` y se arrancaron en Hyper-V:
+- solo arrancaron las que llevaban el cargador sin aviso;
+- se descartaron así los certificados (CA 2011 y CA 2023) y la estructura de la ISO.
 
-**Qué hacer mientras tanto.** Usa el USB de Kali Live o la versión portable en un USB normal.
+**Solución.**
+- El asistente localiza la carpeta de arranque (`bootbins` o `fwfiles`).
+- Toma las variantes sin aviso de la carpeta Oscdimg del ADK.
+- Si no existen, se detiene con un error claro.
+- Verificado el 27/11/2026: la ISO arranca y muestra el menú de Eureka_CyberKit con Secure Boot (plantilla Microsoft Windows, cargador CA 2023) y sin él.
+
+**Cómo se evita que vuelva.** Una prueba automática exige que el asistente use las variantes sin aviso, la carpeta Oscdimg del ADK y la carpeta `bootbins`.
+
+**Qué hacer si te ha pasado.** Descarga de nuevo `Eureka_CyberKit_USB_WindowsPE.zip` y vuelve a generar la memoria o la ISO. En un equipo físico, la ISO anterior arrancaba si pulsabas una tecla en cuanto aparecía el aviso.
 
 ---
-
 ## Errores de versiones anteriores (resumen)
 
 - **Escritura en bruto (1.4.0, crítico):** un número de disco vacío podía convertirse en «disco 0». Detectado en la ronda 4 del Sandbox antes de publicar. Se rechaza un destino vacío y cualquier disco que no sea USB (o un disco virtual de pruebas), de arranque o de sistema.

@@ -70,7 +70,7 @@
   <table>
     <tr><th>Elemento</th><th>Estado</th><th>Qué se sabe</th></tr>
     <tr><td>Máquina de Kali con Hyper-V creada por la app (27/11/2026)</td><td><span class="st ok">OK</span></td><td>Imagen oficial verificada (GPG + SHA-256), creada en 208 s: generación 2, sin red, punto «limpia». Arranca hasta la pantalla de inicio de sesión (<a href="img/08-kali-hyperv.png">captura</a>); vuelta a «limpia», red y borrado correctos. Corregido: la imagen de Kali para Hyper-V no está firmada para Secure Boot, así que la máquina se crea con Secure Boot desactivado (E-007).</td></tr>
-    <tr><td>Arranque de la ISO de Windows PE en Hyper-V (27/11/2026)</td><td><span class="st ko">Falla</span></td><td>«The boot loader failed» con Secure Boot (plantillas Microsoft Windows y UEFI CA) <b>y también sin Secure Boot</b>, así que no es un problema de certificados. La ISO generada con <code>/bootex</code> (CA 2023) tiene la estructura correcta. Pendiente de diagnóstico para la 1.5.1 (E-008): el USB de Windows PE se publica como <b>experimental</b>.</td></tr>
+    <tr><td>Arranque de la ISO de Windows PE en Hyper-V (27/11/2026)</td><td><span class="st ok">OK</span></td><td>Tras corregir E-008, la ISO del asistente arranca y muestra el menú de Eureka_CyberKit <b>con Secure Boot</b> (plantilla Microsoft Windows, cargador CA 2023) y sin él (<a href="img/09-winpe-hyperv.png">captura</a>). La causa era el aviso «Press any key»: la variante sin aviso no se aplicaba porque el ADK actual usa la carpeta <code>bootbins</code>. Se aisló montando variantes de la ISO con <code>oscdimg</code>.</td></tr>
     <tr><td>Maltego</td><td><span class="st si">Externo</span></td><td>El paquete de winget apunta a un enlace del fabricante que da HTTP 404.</td></tr>
   </table>
 </section>

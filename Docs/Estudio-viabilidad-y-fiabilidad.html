@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -71,7 +71,7 @@
     <tr><td>USB Windows PE / Kali Live</td><td>ISO real con el ADK; escritura en disco virtual</td><td><span class="st ok">OK</span> generación y escritura</td></tr>
     <tr><td>Máquina Kali en VirtualBox</td><td>Ciclo completo desde la app: crear, arrancar, volver a «limpia», red, borrar</td><td><span class="st ok">OK</span></td></tr>
     <tr id="hv-kali"><td>Máquina Kali en Hyper-V</td><td>Ciclo completo desde el módulo</td><td><span class="st ok">OK</span> arranca hasta el inicio de sesión (<a href="img/08-kali-hyperv.png">captura</a>); Secure Boot desactivado porque la imagen de Kali no está firmada (E-007)</td></tr>
-    <tr id="hv-winpe"><td>Arranque de la ISO de Windows PE en Hyper-V con Secure Boot</td><td>Máquina de generación 2</td><td><span class="st ko">Falla</span> «The boot loader failed» con y sin Secure Boot: no es la CA 2023. Se publica como <b>experimental</b> y se diagnostica en la 1.5.1 (E-008)</td></tr>
+    <tr id="hv-winpe"><td>Arranque de la ISO de Windows PE en Hyper-V con Secure Boot</td><td>Máquina de generación 2, con y sin Secure Boot</td><td><span class="st ok">OK</span> tras corregir E-008: el aviso «Press any key» no se quitaba (<a href="img/09-winpe-hyperv.png">captura</a>)</td></tr>
   </table>
 
   <h3>3.2 Cómo falla cuando falla</h3>
@@ -92,7 +92,7 @@
     <tr><td>Límite de la API de GitHub</td><td>60 consultas/hora sin cuenta</td><td>Variable <code>GITHUB_TOKEN</code> opcional; regla de ayuda</td></tr>
     <tr><td>Instaladores MSI simultáneos</td><td>Windows solo permite uno (1618)</td><td>Cola de instalación de una en una</td></tr>
     <tr><td>VirtualBox con VBS activo</td><td>Arranque EFI muy lento o colgado</td><td>Kali usa arranque BIOS en VirtualBox; Hyper-V como alternativa</td></tr>
-    <tr id="lim-winpe"><td>USB de Windows PE</td><td>La ISO se genera bien pero no arranca en Hyper-V; sin verificar en equipo físico</td><td>Publicado como experimental; diagnóstico en la 1.5.1</td></tr>
+    <tr id="lim-winpe"><td>USB de Windows PE en equipos físicos</td><td>Verificado en Hyper-V con Secure Boot; falta probarlo en hardware real</td><td>Probarlo en un equipo físico antes de la 1.5.1</td></tr>
     <tr><td>Herramientas que requieren registro o servidor</td><td>No se instalan solas (KAPE, Metasploit, MISP…)</td><td>Se abre la web oficial</td></tr>
   </table>
 </section>
@@ -153,7 +153,7 @@
 
 <section>
   <h2>8. Recomendación</h2>
-  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. El USB de Windows PE va marcado como experimental hasta resolver E-008. Cuando llegue el certificado, publicar la 1.5.1 firmada como versión estable y proponerla a winget.</p>
+  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. Cuando llegue el certificado, publicar la 1.5.1 firmada como versión estable y proponerla a winget.</p>
 </section>
 
 </main>

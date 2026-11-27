@@ -118,10 +118,17 @@ if (Test-Path $Iso) { Remove-Item $Iso -Force }
 $bootex = if ($adk.BootEx -and -not $Forzar2011) { ' /bootex' } else { '' }
 # Arranque sin «Press any key to boot from CD or DVD»: sin la pregunta, el equipo (o la máquina virtual) arranca
 # siempre Windows PE y no el Windows del disco por no pulsar a tiempo. MakeWinPEMedia usa fwfiles\efisys[_EX].bin,
-# así que se sustituye por la versión «noprompt» que trae el propio ADK.
+# así que se sustituye por la versión «noprompt» que trae el propio ADK. copype NO copia las variantes «noprompt» a
+# fwfiles: se toman de la carpeta Oscdimg del ADK. Sin ellas la ISO no arranca sola en una máquina virtual ni en un
+# equipo donde nadie pulse una tecla («The boot loader failed», E-008), así que su ausencia es un error.
+# Las versiones actuales del ADK guardan estos archivos en «bootbins» (antes «fwfiles»).
+$oscDir = Join-Path (Split-Path $adk.Env -Parent) 'amd64\Oscdimg'
+$bins = @('bootbins', 'fwfiles') | ForEach-Object { Join-Path $Trabajo $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $bins) { throw "copype no creó la carpeta de archivos de arranque (bootbins) en $Trabajo." }
 foreach ($pair in @(@('efisys_noprompt_EX.bin', 'efisys_EX.bin'), @('efisys_noprompt.bin', 'efisys.bin'))) {
-    $src = Join-Path $Trabajo "fwfiles\$($pair[0])"
-    if (Test-Path $src) { Copy-Item $src (Join-Path $Trabajo "fwfiles\$($pair[1])") -Force }
+    $src = @((Join-Path $bins $pair[0]), (Join-Path $oscDir $pair[0])) | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $src) { throw "No se encuentra $($pair[0]) en el ADK ($oscDir): sin él la ISO pediría pulsar una tecla para arrancar." }
+    Copy-Item $src (Join-Path $bins $pair[1]) -Force
 }
 cmd.exe /c "call `"$($adk.Env)`" >nul && MakeWinPEMedia /ISO$bootex `"$Trabajo`" `"$Iso`"" | Out-Host
 if (-not (Test-Path $Iso) -and $bootex) { cmd.exe /c "call `"$($adk.Env)`" >nul && MakeWinPEMedia /ISO `"$Trabajo`" `"$Iso`"$bootex" | Out-Host }   # orden alternativo de opciones

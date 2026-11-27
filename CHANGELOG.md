@@ -35,8 +35,8 @@ El detalle de cada error corregido (qué pasaba, por qué y cómo se ha solucion
 - `Build\Test-Release.ps1` comprueba antes de publicar la firma, Microsoft Defender y VirusTotal (por huella).
 - `Build\New-WingetManifest.ps1` genera el manifiesto de winget.
 
-### Conocido
-- **[E-008] USB de Windows PE experimental:** la ISO no arranca en Hyper-V, ni con Secure Boot ni sin él. Se diagnostica en la 1.5.1.
+### Correcciones posteriores (27/11/2026)
+- **[E-008]** La ISO de Windows PE no arrancaba sola: pedía pulsar una tecla, y en una máquina virtual o un equipo sin nadie delante acababa en «The boot loader failed». El ADK actual guarda los cargadores en `bootbins` y no en `fwfiles`, así que la variante sin aviso nunca se aplicaba. Ahora se aplica siempre y, si falta, el asistente se detiene con un error claro. Verificado en Hyper-V con Secure Boot (CA 2023) y sin él.
 
 ### Pruebas
 - 60 pruebas automáticas sin conexión (antes 41) y 205 de 205 en línea.
