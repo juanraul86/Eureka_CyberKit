@@ -1,10 +1,35 @@
-﻿# Eureka_CyberKit
+# Eureka_CyberKit · Herramientas de ciberseguridad para Windows por perfil
 
-Recopilatorio de **134 herramientas de ciberseguridad para Windows organizadas en 6 perfiles**, en la línea de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils): eliges tu perfil, marcas lo que necesitas y Eureka_CyberKit lo **instala en el equipo** (winget, Microsoft Store, PowerShell Gallery o característica de Windows) o lo **descarga en versión portable** a una carpeta o USB, sin tocar el sistema.
+[![Última versión](https://img.shields.io/github/v/release/juanraul86/Eureka_CyberKit?include_prereleases&label=versi%C3%B3n)](https://github.com/juanraul86/Eureka_CyberKit/releases)
+[![Licencia MIT](https://img.shields.io/github/license/juanraul86/Eureka_CyberKit?label=licencia)](LICENSE)
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0F6CBD)
+![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-2B5797)
+![Pruebas](https://img.shields.io/badge/pruebas-60%2F60%20%C2%B7%20205%2F205-2E7D32)
+[![Documentación](https://img.shields.io/badge/docs-web-6A1B9A)](https://juanraul86.github.io/Eureka_CyberKit/)
+
+*English summary [below](#english).*
+
+Recopilatorio de **134 herramientas de ciberseguridad para Windows organizadas en 6 perfiles**: Blue Team y SOC, Red Team y pentesting, análisis de malware, GRC y cumplimiento, OSINT y usuario doméstico. Va en la línea de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils): eliges tu perfil, marcas lo que necesitas y Eureka_CyberKit hace una de estas dos cosas:
+
+- lo **instala en el equipo** (winget, Microsoft Store, PowerShell Gallery o característica de Windows);
+- lo **descarga en versión portable verificada** (SHA-256 y firma) a una carpeta o USB, sin tocar el sistema.
+
+Además incluye:
+
+- vulnerabilidades (NVD, CISA KEV, EPSS);
+- verificador de descargas con Microsoft Defender y VirusTotal;
+- laboratorio de **Kali Linux en VirtualBox o Hyper-V** con un botón;
+- USB de arranque forense.
+
+| Elige tu perfil | Herramientas por perfil |
+|---|---|
+| ![Bienvenida y elección de perfiles](Docs/img/01-bienvenida.png) | ![Catálogo de herramientas](Docs/img/02-herramientas.png) |
+| **Vulnerabilidades (NVD, KEV, EPSS)** | **Kali Linux en Hyper-V, creado desde la app** |
+| ![Vulnerabilidades](Docs/img/05-vulnerabilidades.png) | ![Kali en Hyper-V](Docs/img/08-kali-hyperv.png) |
 
 > ⚠ **Uso responsable.** Muchas de estas herramientas sirven tanto para defender como para atacar. Úsalas solo en sistemas propios, en laboratorios o con autorización por escrito. Acceder, escanear o interceptar sistemas ajenos sin permiso es delito (en España, arts. 197 bis, 197 ter y 264 del Código Penal). Las herramientas ofensivas o intrusivas van marcadas con ⚠ y Eureka_CyberKit pide confirmación antes de tocarlas. Nunca desactiva Microsoft Defender ni añade exclusiones.
 
-**Documentación:** [manual de uso e instalación](Docs/Manual-de-uso-e-instalacion.html), [casos de uso por perfil](Docs/Casos-de-uso.html), [documentación técnica](Docs/Documentacion-tecnica.html), [revisión de seguridad, cumplimiento y valor](Docs/Revision-seguridad-y-valor.html), [bitácora de pruebas](Docs/Bitacora-simulacion.html) e [informe de pruebas](Docs/Informe-de-pruebas.html); una guía por versión: [instalable](Docs/Version-Instalable.html), [portable](Docs/Version-Portable.html), [USB Windows PE](Docs/Version-USB-WindowsPE.html) y [USB Kali Live](Docs/Version-USB-KaliLive.html) (índice en [Docs/index.html](Docs/index.html)).
+**Documentación:** [manual de uso e instalación](https://juanraul86.github.io/Eureka_CyberKit/Manual-de-uso-e-instalacion.html), [casos de uso por perfil](https://juanraul86.github.io/Eureka_CyberKit/Casos-de-uso.html), [documentación técnica](https://juanraul86.github.io/Eureka_CyberKit/Documentacion-tecnica.html), [revisión de seguridad, cumplimiento y valor](https://juanraul86.github.io/Eureka_CyberKit/Revision-seguridad-y-valor.html), [bitácora de pruebas](https://juanraul86.github.io/Eureka_CyberKit/Bitacora-simulacion.html) e [informe de pruebas](https://juanraul86.github.io/Eureka_CyberKit/Informe-de-pruebas.html); una guía por versión: [instalable](https://juanraul86.github.io/Eureka_CyberKit/Version-Instalable.html), [portable](https://juanraul86.github.io/Eureka_CyberKit/Version-Portable.html), [USB Windows PE](https://juanraul86.github.io/Eureka_CyberKit/Version-USB-WindowsPE.html) y [USB Kali Live](https://juanraul86.github.io/Eureka_CyberKit/Version-USB-KaliLive.html) (todo en la [web de documentación](https://juanraul86.github.io/Eureka_CyberKit/)).
 
 ## Cuatro versiones
 
@@ -183,3 +208,36 @@ Añade una entrada en `Catalog/tools.json` y su `id` a uno o varios perfiles de 
 ## Licencia
 
 MIT. Cada herramienta del catálogo tiene su propia licencia (indicada en su ficha); Eureka_CyberKit no redistribuye ninguna: las descarga de su origen oficial en tu equipo.
+
+## English
+
+**Eureka_CyberKit** is a free, open-source (MIT) **cybersecurity toolkit for Windows 10/11**. It provides 134 security tools organised into six role profiles:
+
+- Blue Team / SOC / DFIR;
+- Red Team / pentesting;
+- malware analysis and reverse engineering;
+- GRC and compliance;
+- OSINT and threat intelligence;
+- home users.
+
+Pick your profile, tick what you need, and choose how to get each tool:
+
+- **install** it (winget, Microsoft Store, PowerShell Gallery, Windows features);
+- **download a verified portable copy** (GitHub SHA-256 digest and vendor signature) to a folder or USB stick.
+
+Other features:
+
+- **Updates:** critical security updates install automatically; the rest wait for you.
+- **Vulnerability lookup:** NVD, CISA KEV, EPSS, CWE and MITRE ATT&CK.
+- **Download verifier:** SHA-256, Authenticode signature, Microsoft Defender scan and a VirusTotal hash lookup (files are never uploaded).
+- **Parallel tasks**, with a plain-language "why did it fail" helper.
+- **One-click Kali Linux lab VMs** on VirtualBox or Hyper-V:
+  - official image verified with GPG and SHA-256;
+  - network off until you enable it;
+  - read-only evidence share;
+  - clean snapshot and chain-of-custody log.
+- **Bootable USB builders:** Windows PE forensic USB and Kali Live.
+
+It never disables Microsoft Defender or adds exclusions. Offensive tools are flagged ⚠ and require you to confirm you are authorised. Use them only on systems you own or are allowed to test. The user interface and documentation are in Spanish.
+
+**Download:** [latest release](https://github.com/juanraul86/Eureka_CyberKit/releases) (installer, portable single-file .exe, zip and USB builders). Requirements: Windows PowerShell 5.1, which ships with Windows, and winget for installs.

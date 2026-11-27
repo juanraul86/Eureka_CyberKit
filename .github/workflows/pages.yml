@@ -1,0 +1,36 @@
+name: Documentación web
+on:
+  push:
+    branches: [main]
+    paths: ['Docs/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mapa del sitio
+        run: |
+          {
+            echo '<?xml version="1.0" encoding="UTF-8"?>'
+            echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            for f in Docs/*.html; do echo "  <url><loc>https://juanraul86.github.io/Eureka_CyberKit/$(basename "$f")</loc></url>"; done
+            echo '</urlset>'
+          } > Docs/sitemap.xml
+          printf 'User-agent: *\nAllow: /\nSitemap: https://juanraul86.github.io/Eureka_CyberKit/sitemap.xml\n' > Docs/robots.txt
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Docs
+      - id: despliegue
+        uses: actions/deploy-pages@v4
