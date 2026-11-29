@@ -211,7 +211,7 @@ static class Program
             // Instalación limpia del código (los datos del usuario viven en %LOCALAPPDATA%\Eureka_CyberKit)
             if (Directory.Exists(dir))
             {
-                foreach (string sub in new string[] { "Modules", "UI", "Catalog", "Build" }) { string p = Path.Combine(dir, sub); if (Directory.Exists(p)) Directory.Delete(p, true); }
+                foreach (string sub in new string[] { "Modules", "UI", "Catalog", "Lang", "Build" }) { string p = Path.Combine(dir, sub); if (Directory.Exists(p)) Directory.Delete(p, true); }
             }
             Payload.ExtractTo(dir);
             File.WriteAllText(Path.Combine(dir, "instalado.txt"), "Instalado con Eureka_CyberKit_Setup.exe " + Version + " el " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "\r\nLos datos (preferencias, registros y kit portable) están en %LOCALAPPDATA%\\Eureka_CyberKit.\r\n", Encoding.UTF8);
@@ -307,7 +307,7 @@ static class Program
 // (recurso "manifest.txt", líneas "<sha256> <ruta relativa>").
 public static class Integrity
 {
-    static readonly string[] Patterns = { "*.ps1", "*.psm1", "*.xaml", "*.cs", "*.json" };
+    static readonly string[] Patterns = { "*.ps1", "*.psm1", "*.xaml", "*.cs", "*.json", "*.tsv" };
     static readonly string[] SkipDirs = { "Build", "Dist", "Config", "Registros", "Kit", "Exportaciones", "Recetas", "Sandbox-intercambio", "Actualizaciones", ".git", ".github", "Tests", "Eureka_CyberKit_Datos" };
 
     public static string Verify(string root)

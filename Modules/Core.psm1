@@ -1,7 +1,7 @@
 ﻿# Core.psm1 - Rutas, versión, registro de actividad y preferencias de Eureka_CyberKit.
 
 $script:Root = Split-Path $PSScriptRoot -Parent
-$script:Version = '1.5.1'
+$script:Version = '1.6.0'
 $script:LogQueue = $null
 $script:Progress = $null
 
@@ -145,7 +145,7 @@ function Get-CkKitPath {
 
 function Get-CkPrefs {
     $p = Join-Path (Get-CkFolder Config) 'preferencias.json'
-    $def = [ordered]@{ Theme = 'System'; Mode = 'Install'; Destination = ''; Profile = 'blue'; Profiles = ''; Simulate = $false; AutoUpdate = $true; AskProfile = $true }
+    $def = [ordered]@{ Theme = 'System'; Mode = 'Install'; Destination = ''; Profile = 'blue'; Profiles = ''; Simulate = $false; AutoUpdate = $true; AskProfile = $true; Language = '' }
     if (Test-Path $p) {
         try {
             $j = Get-Content $p -Raw -Encoding UTF8 | ConvertFrom-Json

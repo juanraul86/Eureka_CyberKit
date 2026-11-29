@@ -78,7 +78,7 @@ Test-It 'Theme.xaml y MainWindow.xaml se cargan' {
     $missing = @($used | Where-Object { $_ -ne 'Window' -and -not $w.FindName($_) })
     if ($missing) { throw "controles que no existen en la ventana: $($missing -join ', ')" }
 }
-Test-It 'Rows.cs compila en memoria' { if (-not ('CyberKit.ToolRow' -as [type])) { Add-Type -Path (Join-Path $root 'UI\Rows.cs') -ReferencedAssemblies 'System.dll' }; [bool]('CyberKit.KitRow' -as [type]) }
+Test-It 'Rows.cs compila en memoria' { if (-not ('CyberKit.ToolRow' -as [type])) { Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml; Add-Type -Path (Join-Path $root 'UI\Rows.cs') -ReferencedAssemblies 'System', 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' }; [bool]('CyberKit.KitRow' -as [type]) }
 
 Write-Host 'Descarga portable (sin red: file://)' -ForegroundColor Cyan
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -298,6 +298,74 @@ Test-It 'Asistentes de USB: exigen administrador y confirmación BORRAR' {
     $w = Get-Content (Join-Path $root 'USB\Crear-USB-WindowsPE.ps1') -Raw; $k = Get-Content (Join-Path $root 'USB\Crear-USB-KaliLive.ps1') -Raw; $m = Get-Content (Join-Path $root 'Modules\Usb.psm1') -Raw
     $w -match 'Test-CkAdmin' -and $k -match 'Test-CkAdmin' -and $m -match "-cne 'BORRAR'" -and $w -match 'SanPolicy /t REG_DWORD /d 3' -and $w -match '/bootex' -and $k -match '827C|Test-CkKaliSignature'
 }
+Write-Host 'Idiomas' -ForegroundColor Cyan
+. (Join-Path $root 'UI\I18n.ps1')
+$tsv = @(Get-ChildItem (Join-Path $root 'Lang') -Filter *.tsv)
+$langKeys = New-Object System.Collections.Generic.List[string]
+Test-It 'Lang\*.tsv: 8 columnas, todos los idiomas traducidos y los mismos huecos {n}' {
+    $bad = foreach ($f in $tsv) {
+        $lines = [IO.File]::ReadAllLines($f.FullName, [Text.Encoding]::UTF8)
+        if ($lines[0] -ne 'es|en|fr|pt|eu|ca|ca-valencia|gl') { "cabecera de $($f.Name)" }
+        for ($i = 1; $i -lt $lines.Count; $i++) {
+            $l = $lines[$i]; if (-not $l.Trim() -or $l.StartsWith('#')) { continue }
+            $c = $l.Split('|'); if ($c.Count -ne 8) { "$($f.Name):$($i + 1) tiene $($c.Count) columnas"; continue }
+            $langKeys.Add(($c[0].Trim() -replace '\\n', "`n"))
+            $h = @([regex]::Matches($c[0], '\{\d+\}') | ForEach-Object Value | Sort-Object -Unique) -join ','
+            foreach ($j in 1, 2, 3, 4, 5, 7) {
+                if (-not $c[$j].Trim()) { "$($f.Name):$($i + 1) sin columna $j" }
+                elseif ((@([regex]::Matches($c[$j], '\{\d+\}') | ForEach-Object Value | Sort-Object -Unique) -join ',') -ne $h) { "$($f.Name):$($i + 1) huecos distintos en la columna $j" }
+            }
+        }
+    }
+    if ($bad) { throw (@($bad | Select-Object -First 5) -join '; ') }
+}
+Import-CkTranslations $root
+Test-It 'Todos los textos de la ventana, los perfiles, las categorías y la ayuda de errores están traducidos' {
+    $x = [IO.File]::ReadAllText((Join-Path $root 'UI\MainWindow.xaml'))
+    $txt = @([regex]::Matches($x, '(?:Header|Content|Text|ToolTip)="([^"{]+)"') | ForEach-Object { [Net.WebUtility]::HtmlDecode($_.Groups[1].Value) })
+    foreach ($p in $cat.Profiles) { $txt += $p.name; $txt += $p.short; $txt += $p.description; $txt += $p.advice; $txt += $p.detail }
+    $txt += @($cat.Tools.category); foreach ($h in Get-CkErrorHelp -All) { $txt += $h.C; $txt += $h.S }
+    $same = 'Eureka_CyberKit', 'Blue Team', 'Red Team', 'Kali Linux (WSL)', 'CVE'
+    $bad = @($txt | Where-Object { $_ -match '[A-Za-zá-ú]{3}' -and $same -notcontains $_ -and $_ -notmatch '^Eureka_CyberKit\.cmd' -and -not [CyberKit.I18n]::Has('en', $_) } | Select-Object -Unique)
+    if ($bad) { throw ($bad -join ' # ') }
+}
+Test-It 'Los mensajes y avisos de Gui.ps1 están traducidos' {
+    # Literales que acaban en pantalla: frases en español. Se excluyen el registro ([auto], [cola]…), las órdenes y los nombres
+    $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'UI\Gui.ps1'), [ref]$null, [ref]$null)
+    $bad = foreach ($s in $ast.FindAll({ param($n) $n -is [Management.Automation.Language.StringConstantExpressionAst] }, $true)) {
+        $v = [regex]::Replace($s.Value.Replace("`r", ''), '\{(\d+)[^}]*\}', '{$1}').Trim().TrimStart('·', ' ')
+        if ($v -notmatch '[áéíóúñ¿«]|\b(de|la|el|los|las|que|con|para)\b' -or $v -match '<Window|^\[|^param\(|^winget |^ERROR|^Eureka_CyberKit\.|^HK|^Docs|arrancada\. Usuario|^Error inesperado en|^Actualización terminada|^Responde en') { continue }
+        if (-not [CyberKit.I18n]::Has('en', $v) -and -not ($langKeys | Where-Object { $_.Contains($v) })) { $v }
+    }
+    if ($bad) { throw (@($bad | Select-Object -First 5) -join ' # ') }
+}
+Test-It 'Traducción con huecos, por líneas y por partes; el valenciano hereda del catalán' {
+    try {
+        [CyberKit.I18n]::Lang = 'en'
+        if ((T '12 visibles · +3 en otros perfiles') -ne '12 visible · +3 in other profiles') { throw 'plantilla anidada' }
+        if ((T 'Instalada 7.97 · temporal') -ne 'Installed 7.97 · temporary') { throw 'por partes' }
+        if ((T "Instalar 2 herramienta(s) en este equipo.`n`n¿Continuar?") -ne "Install 2 tool(s) on this PC.`n`nContinue?") { throw 'por líneas' }
+        if ((T 'C:\Datos\kit.zip') -ne 'C:\Datos\kit.zip') { throw 'una ruta no debe cambiar' }
+        [CyberKit.I18n]::Lang = 'ca-valencia'
+        if ((T 'Encendida') -ne 'Encesa' -or (T 'Todas las herramientas') -ne 'Totes les eines') { throw 'valenciano' }
+        if ((T 'v1.5.1 · 134 herramientas · portable · sin firmar') -ne 'v1.5.1 · 134 eines · portable · sense signar') { throw 'valenciano: hereda plantillas' }
+        [CyberKit.I18n]::Lang = 'es'
+        (T 'Encendida') -eq 'Encendida'
+    }
+    finally { [CyberKit.I18n]::Lang = 'es' }
+}
+Test-It 'Las fichas del catálogo no se traducen a medias' {
+    try {
+        $bad = foreach ($l in 'en', 'fr', 'pt', 'eu', 'ca', 'gl') {
+            [CyberKit.I18n]::Lang = $l
+            foreach ($x in $cat.Tools) { foreach ($v in $x.name, $x.description, $x.warning, $x.notes, $x.requires, $x.license) { if ($v -and $v -ne 'Kali Linux (WSL)' -and (T ([string]$v)) -cne [string]$v) { "$l $($x.id): $(T ([string]$v))" } } }
+        }
+        if ($bad) { throw (@($bad | Select-Object -First 4) -join ' # ') }
+    }
+    finally { [CyberKit.I18n]::Lang = 'es' }
+}
+
+
 if ($Online) {
     Write-Host 'Vulnerabilidades (red)' -ForegroundColor Cyan
     Test-It 'Ficha de CVE-2024-3094: NVD + EPSS (la puntuación cambia con el tiempo), texto con tildes' { $d = Get-CkCveDetail 'CVE-2024-3094'; $d.Severity -eq 'CRITICAL' -and $d.Epss -gt 0 -and $d.Description -match 'código' }

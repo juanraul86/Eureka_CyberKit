@@ -176,6 +176,24 @@ El instalador usa un script VBScript. Windows está retirando VBScript: ya es un
 **Qué hacer si te ha pasado.** Descarga `Eureka_CyberKit_USB_WindowsPE.zip` de la 1.5.1 y vuelve a generar la memoria o la ISO. En un equipo físico, la ISO anterior arrancaba si pulsabas una tecla en cuanto aparecía el aviso.
 
 ---
+## E-009 · Descripciones del catálogo traducidas a medias
+
+| | |
+|---|---|
+| Gravedad | Baja |
+| Versiones afectadas | Ninguna publicada (desarrollo de la 1.6.0) |
+| Corregido en | 1.6.0 |
+
+**Qué pasaba.** Con la interfaz en otro idioma, «Kali: herramientas de pentesting» salía como «Kali: tools de pentesting», y «Version moderna y multiplataforma…» cambiaba de palabra inicial.
+
+**Por qué.** Plantillas cortas con huecos, como «{0} herramientas{1}», coincidían con frases completas del catálogo.
+
+**Solución.** Las plantillas cortas solo se aplican a textos breves que no son frases, y la más genérica se ha hecho específica («{0} herramientas en el kit{1}»).
+
+**Cómo se evita que vuelva.** Una prueba pasa las fichas de las 134 herramientas por cada idioma y falla si alguna cambia.
+
+---
+
 ## Errores de versiones anteriores (resumen)
 
 - **Escritura en bruto (1.4.0, crítico):** un número de disco vacío podía convertirse en «disco 0». Detectado en la ronda 4 del Sandbox antes de publicar. Se rechaza un destino vacío y cualquier disco que no sea USB (o un disco virtual de pruebas), de arranque o de sistema.

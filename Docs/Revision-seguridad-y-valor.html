@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>Revisión de seguridad, cumplimiento y valor</h1>
-  <p>Eureka_CyberKit 1.5.0 · 20/11/2026 · auditoría de la propia herramienta y aportación real a un técnico</p>
+  <p>Eureka_CyberKit 1.6.0 · 20/11/2026 · auditoría de la propia herramienta y aportación real a un técnico</p>
   <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-simulacion.html">Bitácora de pruebas</a><a href="Informe-de-pruebas.html">Informe de pruebas</a></nav>
 </header>
 <main>
@@ -178,6 +178,17 @@
   <ul>
     <li><b>Hyper-V</b>: Kali verificado (arranca y completa el ciclo) y la ISO de Windows PE arranca con Secure Boot tras corregir E-008.</li>
     <li><b>Pruebas en línea:</b> 205 de 205 tras reiniciarse el límite de consultas de GitHub. La prueba de EPSS se ha corregido: la puntuación de un CVE cambia con el tiempo.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. Revisión de la 1.6.0: idiomas (29/11/2026)</h2>
+  <ul>
+    <li><b>Integridad:</b> los archivos <code>Lang\*.tsv</code> tienen huella en el lanzador. Así no se puede cambiar el texto de un aviso (por ejemplo, la confirmación de autorización de herramientas ofensivas) sin que se detecte.</li>
+    <li><b>Sin ejecución:</b> las tablas son solo texto; no se evalúa nada de su contenido.</li>
+    <li><b>Los datos internos no cambian:</b> estados, categorías y registro siguen en español, así que las comprobaciones y la ayuda de errores funcionan igual en todos los idiomas.</li>
+    <li><b>Privacidad:</b> no se usa ningún servicio de traducción ni se envía texto fuera. Las capturas nuevas no muestran rutas ni nombres personales.</li>
+    <li><b>Pendiente:</b> revisión de las traducciones por hablantes nativos, sobre todo de los avisos legales. En caso de duda prevalece el texto en español.</li>
   </ul>
 </section>
 

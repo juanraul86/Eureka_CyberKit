@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>Documentación técnica</h1>
-  <p>Eureka_CyberKit 1.5.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
+  <p>Eureka_CyberKit 1.6.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
   <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión</a><a href="Casos-de-uso.html">Casos de uso</a><a href="Bitacora-simulacion.html">Bitácora de la simulación</a></nav>
 </header>
 <main>
@@ -383,6 +383,16 @@ Eureka_CyberKit.cmd -SinInterfaz -Actualizar [-Destino carpeta] [-Simular]</pre>
   </ul>
 </section>
 
+<section id="v16">
+  <h2>9 octies. Idiomas (1.6.0)</h2>
+  <ul>
+    <li><b>Tablas:</b> <code>Lang\*.tsv</code>, mismo formato que Eureka_Utils (español en la primera columna, separador <code>|</code>). El valenciano hereda del catalán lo que no tiene propio.</li>
+    <li><b>Motor:</b> <code>CyberKit.I18n</code> en <code>UI\Rows.cs</code>. Busca el texto exacto; si no, una plantilla con huecos <code>{n}</code> (los huecos se traducen a su vez); si no, línea a línea y por partes separadas con « · ». Lo que no reconoce se muestra tal cual.</li>
+    <li><b>Ventana:</b> <code>UI\I18n.ps1</code> registra los textos del árbol WPF y vigila sus cambios: lo que el código escribe en español se traduce al mostrarse, sin tocar cada asignación. Las tablas usan un <code>IValueConverter</code>, así que los datos internos (estados, categorías) siguen en español y las comparaciones no cambian.</li>
+    <li><b>Integridad:</b> los <code>.tsv</code> forman parte de los archivos con huella que comprueba el lanzador.</li>
+    <li><b>Pruebas:</b> el analizador de PowerShell recorre los literales de <code>Gui.ps1</code> y falla si alguno no está traducido.</li>
+  </ul>
+</section>
 </main>
 </body>
 </html>

@@ -61,6 +61,7 @@ if (-not $SinInterfaz -and -not $Listar -and -not $Perfil -and -not $Herramienta
         }
         catch { }
     }
+    . (Join-Path $root 'UI\I18n.ps1')
     . (Join-Path $root 'UI\Gui.ps1')
     Show-CkGui -Catalog $catalog
     exit 0

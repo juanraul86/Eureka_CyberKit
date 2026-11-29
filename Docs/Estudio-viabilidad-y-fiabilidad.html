@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estudio de viabilidad y fiabilidad · Eureka_CyberKit</title>
-<meta name="description" content="Estudio de viabilidad técnica, de distribución y legal, y de fiabilidad de Eureka_CyberKit 1.5.0 antes de publicarlo en GitHub, con riesgos, condiciones y recomendación.">
+<meta name="description" content="Estudio de viabilidad técnica, de distribución y legal, y de fiabilidad de Eureka_CyberKit 1.6.0, publicado en GitHub, con riesgos, condiciones y recomendación.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header>
   <h1>Estudio de viabilidad y fiabilidad</h1>
-  <p>Eureka_CyberKit 1.5.0 · 27/11/2026 · decisión de publicación en GitHub</p>
+  <p>Eureka_CyberKit 1.6.0 · 27/11/2026, revisado el 29/11/2026 · publicación en GitHub</p>
   <nav><a href="index.html">Inicio</a><a href="Manual-de-uso-e-instalacion.html">Manual</a><a href="Revision-seguridad-y-valor.html">Revisión de seguridad</a><a href="Informe-de-pruebas.html">Informe de pruebas</a><a href="Bitacora-simulacion.html">Bitácora de pruebas</a></nav>
 </header>
 <main>
@@ -19,11 +19,11 @@
   <h2>Veredicto</h2>
   <div class="cards">
     <div class="card"><b>Viabilidad técnica: alta</b><span>sin dependencias que instalar; funciona en cualquier Windows 10/11</span></div>
-    <div class="card"><b>Fiabilidad: buena</b><span>60/60 y 205/205 pruebas; todos los fallos reales hallados están corregidos y documentados</span></div>
+    <div class="card"><b>Fiabilidad: buena</b><span>65/65 y 211/212 pruebas (una web de fabricante caída); todos los fallos reales hallados están corregidos y documentados</span></div>
     <div class="card"><b>Distribución: condicionada</b><span>los .exe sin firmar chocan con Smart App Control y SmartScreen hasta tener la firma de Certum</span></div>
     <div class="card"><b>Recomendación: publicar</b><span>el código ya, y los ejecutables como versión preliminar; firmar en cuanto llegue el certificado</span></div>
   </div>
-  <p>Este estudio se basa en el código de la versión 1.5.0 y en las pruebas reales registradas en el <a href="Informe-de-pruebas.html">informe de pruebas</a> y en la <a href="Bitacora-simulacion.html">bitácora</a>. <b>No es una auditoría independiente</b>: lo ha preparado el mismo equipo que desarrolla la herramienta.</p>
+  <p>Este estudio se basa en el código de la versión 1.6.0 y en las pruebas reales registradas en el <a href="Informe-de-pruebas.html">informe de pruebas</a> y en la <a href="Bitacora-simulacion.html">bitácora</a>. <b>No es una auditoría independiente</b>: lo ha preparado el mismo equipo que desarrolla la herramienta.</p>
 </section>
 
 <section>
@@ -54,8 +54,8 @@
   <h2>3. Fiabilidad</h2>
   <h3>3.1 Evidencia</h3>
   <div class="cards">
-    <div class="card"><b>60 / 60</b><span>pruebas automáticas sin conexión</span></div>
-    <div class="card"><b>205 / 205</b><span>pruebas en línea: fuentes, paquetes de winget, NVD, KEV y Kali</span></div>
+    <div class="card"><b>65 / 65</b><span>pruebas automáticas sin conexión</span></div>
+    <div class="card"><b>211 / 212</b><span>pruebas en línea: fuentes, paquetes de winget, NVD, KEV y Kali</span></div>
     <div class="card"><b>7 rondas</b><span>de pruebas reales en Windows Sandbox, más pruebas en el equipo, VirtualBox e Hyper-V</span></div>
     <div class="card"><b>6 / 6</b><span>fallos reales registrados (E-001 a E-006) corregidos, con prueba que evita que vuelvan</span></div>
   </div>
@@ -70,12 +70,13 @@
     <tr><td>Lanzador endurecido</td><td>Windows Sandbox: caché, archivo manipulado y línea de órdenes sin <code>Bypass</code></td><td><span class="st ok">OK</span></td></tr>
     <tr><td>USB Windows PE / Kali Live</td><td>ISO real con el ADK; escritura en disco virtual</td><td><span class="st ok">OK</span> generación y escritura</td></tr>
     <tr><td>Máquina Kali en VirtualBox</td><td>Ciclo completo desde la app: crear, arrancar, volver a «limpia», red, borrar</td><td><span class="st ok">OK</span></td></tr>
+    <tr><td>Interfaz en 8 idiomas (1.6.0)</td><td>Ventana real con cambio en caliente y 5 pruebas automáticas</td><td><span class="st ok">OK</span> sin revisión por hablantes nativos</td></tr>
     <tr id="hv-kali"><td>Máquina Kali en Hyper-V</td><td>Ciclo completo desde el módulo</td><td><span class="st ok">OK</span> arranca hasta el inicio de sesión (<a href="img/08-kali-hyperv.png">captura</a>); Secure Boot desactivado porque la imagen de Kali no está firmada (E-007)</td></tr>
     <tr id="hv-winpe"><td>Arranque de la ISO de Windows PE en Hyper-V con Secure Boot</td><td>Máquina de generación 2, con y sin Secure Boot</td><td><span class="st ok">OK</span> tras corregir E-008: el aviso «Press any key» no se quitaba (<a href="img/09-winpe-hyperv.png">captura</a>)</td></tr>
   </table>
 
   <h3>3.2 Cómo falla cuando falla</h3>
-  <p>Lo que más pesa en la fiabilidad percibida no es que nunca falle, sino qué pasa cuando falla. En la 1.5.0:</p>
+  <p>Lo que más pesa en la fiabilidad percibida no es que nunca falle, sino qué pasa cuando falla. Desde la 1.5.0:</p>
   <ul>
     <li>Un fallo afecta a una herramienta, no a la sesión. Las tareas son independientes y la cola sigue.</li>
     <li>Cada error trae su explicación, la evidencia y cómo resolverlo («ⓘ Por qué ha fallado»), con 16 reglas basadas en los fallos reales.</li>
@@ -140,20 +141,20 @@
   <ul>
     <li>Repositorio local preparado: solo código, catálogo, documentación y pruebas. Datos del usuario, compilaciones, recetas internas y la carpeta de pruebas quedan fuera (<code>.gitignore</code>).</li>
     <li>Revisado que no hay secretos, rutas personales ni datos privados en lo que se publica.</li>
-    <li>README actualizado a la 1.5.0, <code>SECURITY.md</code> con cómo comunicar fallos, CHANGELOG y registro de errores.</li>
+    <li>README actualizado a la 1.6.0, <code>SECURITY.md</code> con cómo comunicar fallos, CHANGELOG y registro de errores.</li>
     <li>Entregables analizados con Microsoft Defender: limpios.</li>
     <li>Kali verificado en VirtualBox e Hyper-V.</li>
   </ul>
   <h3>Pendiente</h3>
   <ul>
-    <li>Subida a GitHub autorizada el 27/11/2026.</li>
-    <li>Después: certificado de Certum, firmar y publicar la 1.5.2 firmada; probar con Smart App Control activado; proponer el paquete a winget; enviar los ejecutables a Microsoft para reputación.</li>
+    <li>Publicadas en GitHub las versiones preliminares 1.5.0 y 1.5.1 (27/11/2026) y 1.6.0 (29/11/2026).</li>
+    <li>Después: certificado de Certum, firmar y publicar la primera versión firmada; probar con Smart App Control activado; proponer el paquete a winget; enviar los ejecutables a Microsoft para reputación.</li>
   </ul>
 </section>
 
 <section>
   <h2>8. Recomendación</h2>
-  <p class="tip"><b>Publicar ahora el código y la versión 1.5.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. La 1.5.1 corrige el arranque de Windows PE (E-008). Cuando llegue el certificado, publicar la 1.5.2 firmada como versión estable y proponerla a winget.</p>
+  <p class="tip"><b>Hecho: código público y versiones 1.5.0, 1.5.1 y 1.6.0 como «versión preliminar» (pre-release)</b>, con las huellas SHA-256 y la indicación de usar el <code>.cmd</code> o «Ejecutar de todas formas» mientras no haya firma. Esto desbloquea la verificación de Certum, que pide un proyecto público. La 1.5.1 corrige el arranque de Windows PE (E-008). Cuando llegue el certificado, publicar la versión firmada como versión estable y proponerla a winget.</p>
 </section>
 
 </main>

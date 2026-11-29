@@ -2,6 +2,24 @@
 
 El detalle de cada error corregido (qué pasaba, por qué y cómo se ha solucionado) está en [REGISTRO-DE-ERRORES.md](REGISTRO-DE-ERRORES.md).
 
+## 1.6.0 · 29/11/2026
+
+### Novedades
+- **8 idiomas**, como en Eureka_Utils: español, inglés, francés, portugués, euskera, catalán, valenciano y gallego.
+  - Se elige en la cabecera y cambia al momento, sin reiniciar. La primera vez se usa el idioma de Windows; la elección se guarda.
+  - Se traducen la ventana, los perfiles, las categorías, los avisos, los estados, el verificador de descargas, las máquinas virtuales y la ayuda de «Por qué ha fallado». El buscador también encuentra por la categoría traducida.
+  - Siguen en español las fichas de las herramientas, el registro, la consola y los asistentes de USB.
+  - El informe para la IA pide la respuesta en el idioma elegido.
+- Los archivos de idioma (`Lang\*.tsv`) entran en la comprobación de integridad del lanzador.
+
+### Correcciones
+- **[E-009]** Corregido durante el desarrollo: dos descripciones del catálogo se traducían a medias al coincidir con una plantilla corta.
+
+### Pruebas
+- 65 pruebas automáticas sin conexión (5 nuevas): formato y huecos de cada traducción, textos sin traducir en la ventana y en los mensajes, y que las fichas del catálogo no se traduzcan a medias.
+- 211 de 212 en línea: la única que falla es la web de pestudio (winitor.com), que no respondía el 29/11/2026.
+- Ventana real: cambio de idioma en caliente y vuelta al español.
+
 ## 1.5.1 · 27/11/2026
 
 ### Correcciones

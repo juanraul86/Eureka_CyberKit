@@ -30,11 +30,11 @@ function Get-CkBrush([string]$Hex) {
 function Set-CkStatus([string]$Text) { $script:Ui.TxtStatus.Text = $Text }
 
 function Show-CkMessage([string]$Text, [string]$Icon = 'Information') {
-    [void][System.Windows.MessageBox]::Show($script:Ui.Window, $Text, 'Eureka_CyberKit', 'OK', $Icon)
+    [void][System.Windows.MessageBox]::Show($script:Ui.Window, (T $Text), 'Eureka_CyberKit', 'OK', $Icon)
 }
 
 function Confirm-Ck([string]$Text, [string]$Icon = 'Question') {
-    return ([System.Windows.MessageBox]::Show($script:Ui.Window, $Text, 'Eureka_CyberKit', 'YesNo', $Icon) -eq 'Yes')
+    return ([System.Windows.MessageBox]::Show($script:Ui.Window, (T $Text), 'Eureka_CyberKit', 'YesNo', $Icon) -eq 'Yes')
 }
 
 function Test-CkSystemDark {
@@ -73,7 +73,7 @@ function Get-CkDest {
 function Select-CkFolder([string]$Initial) {
     Add-Type -AssemblyName System.Windows.Forms
     $f = New-Object System.Windows.Forms.FolderBrowserDialog
-    $f.Description = 'Carpeta donde se guardará el kit portable (puede ser un USB)'
+    $f.Description = T 'Carpeta donde se guardará el kit portable (puede ser un USB)'
     $f.ShowNewFolderButton = $true
     if ($Initial -and (Test-Path $Initial)) { $f.SelectedPath = $Initial }
     if ($f.ShowDialog() -eq 'OK') { return $f.SelectedPath }
@@ -173,7 +173,7 @@ function Show-CkProfile([string]$Id) {
 
 function New-CkItem([string]$Text, $Tag) {
     $i = New-Object System.Windows.Controls.ComboBoxItem
-    $i.Content = $Text; $i.Tag = $Tag
+    $i.Uid = $Text; $i.Content = T $Text; $i.Tag = $Tag   # Uid guarda el texto original para cambiar de idioma
     return $i
 }
 
@@ -191,7 +191,7 @@ function Update-CkSessionNav {
         $p = Get-CkProfile -Catalog $script:Cat -Id $id
         $rb = New-Object System.Windows.Controls.RadioButton
         $rb.Style = $u.Window.FindResource('NavItem')
-        $tb = New-Object System.Windows.Controls.TextBlock; $tb.Text = $p.name; $tb.TextWrapping = 'Wrap'; $rb.Content = $tb; $rb.Tag = $p.id; $rb.ToolTip = $p.description
+        $tb = New-Object System.Windows.Controls.TextBlock; $tb.Text = T $p.name; $tb.TextWrapping = 'Wrap'; $rb.Content = $tb; $rb.Tag = $p.id; $rb.ToolTip = T $p.description
         $rb.Add_Checked({ param($s) Show-CkProfile ([string]$s.Tag) })
         [void]$u.NavSession.Children.Add($rb)
         $script:NavButtons[$p.id] = $rb
@@ -706,7 +706,7 @@ function Update-CkRowState([string]$Id) {
 # ------------------------------------------------------------------ sesión temporal y Sandbox
 
 function Save-CkUiPrefs {
-    Save-CkPrefs ([pscustomobject]@{ Theme = $script:G.Theme; Mode = $(if ($script:Ui.RadPortable.IsChecked) { 'Portable' } else { 'Install' }); Destination = $script:Ui.TxtDest.Text; Profile = $script:G.Profile; Profiles = (@($script:G.Session) -join ','); Simulate = [bool]$script:Ui.ChkSimulate.IsChecked; AutoUpdate = [bool]$script:Ui.ChkAutoUpdate.IsChecked; AskProfile = [bool]$script:Ui.ChkWelcomeAsk.IsChecked })
+    Save-CkPrefs ([pscustomobject]@{ Theme = $script:G.Theme; Mode = $(if ($script:Ui.RadPortable.IsChecked) { 'Portable' } else { 'Install' }); Destination = $script:Ui.TxtDest.Text; Profile = $script:G.Profile; Profiles = (@($script:G.Session) -join ','); Simulate = [bool]$script:Ui.ChkSimulate.IsChecked; AutoUpdate = [bool]$script:Ui.ChkAutoUpdate.IsChecked; AskProfile = [bool]$script:Ui.ChkWelcomeAsk.IsChecked; Language = [CyberKit.I18n]::Lang })
 }
 
 function Update-CkTempInfo {
@@ -767,7 +767,7 @@ function Show-CkWelcome {
     if ($u.PnlWelcome.Children.Count -eq 0) {
         foreach ($p in $script:Cat.Profiles) {
             $cb = New-Object System.Windows.Controls.CheckBox
-            $cb.Content = $p.name; $cb.Tag = $p.id; $cb.Margin = '0,0,12,8'; $cb.FontSize = 14; $cb.ToolTip = $p.description
+            $cb.Content = T $p.name; $cb.Tag = $p.id; $cb.Margin = '0,0,12,8'; $cb.FontSize = 14; $cb.ToolTip = T $p.description
             $cb.Add_Click({ param($s) Update-CkWelcomeDetail ([string]$s.Tag) })
             $cb.Add_GotFocus({ param($s) Update-CkWelcomeDetail ([string]$s.Tag) })
             [void]$u.PnlWelcome.Children.Add($cb)
@@ -801,7 +801,7 @@ function Select-CkWelcomeProfile {
     Update-CkSessionNav
     Select-CkNavProfile $ids[0]
     $names = @($ids | ForEach-Object { (Get-CkProfile -Catalog $script:Cat -Id $_).short })
-    Set-CkStatus ("Sesión con {0}: {1} recomendadas marcadas. Revísalas y pulsa Instalar." -f ($names -join ' + '), $rec.Count)
+    Set-CkStatus ("Sesión con {0}: {1} recomendadas marcadas. Revísalas y pulsa Instalar." -f (($names | ForEach-Object { T $_ }) -join ' + '), $rec.Count)
 }
 # ------------------------------------------------------------------ máquinas virtuales
 
@@ -810,7 +810,7 @@ function Update-CkVmView([switch]$Refresh) {
     # Detectar los motores cuesta ~1,5 s (consulta CIM): se hace una vez por sesión o al pulsar «Actualizar»
     if ($Refresh -or -not $script:G.VmBackends) { $script:G.VmBackends = @(Get-CkVmBackends) }
     $b = $script:G.VmBackends
-    $u.TxtVmBackends.Text = (@($b | ForEach-Object { '{0} {1}: {2} {3}' -f $(if ($_.Available) { '✔' } else { '✖' }), $_.Name, $_.Detail, $_.Note }) -join "`n")
+    $u.TxtVmBackends.Text = (@($b | ForEach-Object { '{0} {1}: {2} {3}' -f $(if ($_.Available) { '✔' } else { '✖' }), $_.Name, (T $_.Detail), (T $_.Note) }) -join "`n")
     if ($u.CmbVmBackend.Items.Count -eq 0) { foreach ($x in $b) { [void]$u.CmbVmBackend.Items.Add((New-CkItem $x.Name $x.Id)) } }
     $first = @($b | Where-Object Available | Select-Object -First 1)
     if ($u.CmbVmBackend.SelectedIndex -lt 0) { $u.CmbVmBackend.SelectedIndex = $(if ($first -and $first[0].Id -eq 'hyperv') { 1 } else { 0 }) }
@@ -819,10 +819,10 @@ function Update-CkVmView([switch]$Refresh) {
     foreach ($v in @(Get-CkVms)) {
         $s = try { Get-CkVmState $v.Name } catch { [pscustomobject]@{ State = '?'; Ip = '—'; Network = '?' } }
         $it = New-Object System.Windows.Controls.ListBoxItem
-        $it.Content = '{0,-22} {1,-11} {2,-24} red {3,-13} IP {4}' -f $v.Name, $v.Backend, $s.State, $s.Network, $s.Ip; $it.Tag = $v.Name
+        $it.Content = '{0,-22} {1,-11} {2,-24} {5} {3,-13} IP {4}' -f $v.Name, $v.Backend, (T $s.State), (T $s.Network), $s.Ip, (T 'red'); $it.Tag = $v.Name
         [void]$u.LstVms.Items.Add($it); if ($v.Name -eq $sel) { $u.LstVms.SelectedItem = $it }
     }
-    if (-not $u.LstVms.Items.Count) { [void]$u.LstVms.Items.Add('Todavía no hay máquinas: elige el motor y pulsa «Levantar Kali Linux».') }
+    if (-not $u.LstVms.Items.Count) { [void]$u.LstVms.Items.Add((T 'Todavía no hay máquinas: elige el motor y pulsa «Levantar Kali Linux».')) }
 }
 
 function Get-CkVmSelected {
@@ -842,7 +842,7 @@ function Show-CkVerifyResult($V) {
     $u = $script:Ui
     if (-not $V) { $u.TxtVerVerdict.Text = 'No se pudo verificar (detalle en el registro).'; return }
     $icon = @{ OK = '✔'; AVISO = '⚠'; FALLO = '✖'; INFO = 'ℹ' }
-    $u.TxtVerResult.Text = (@($V.Checks | ForEach-Object { '{0} {1,-30} {2}' -f $icon[$_.Result], $_.Check, $_.Detail }) -join "`r`n")
+    $u.TxtVerResult.Text = (@($V.Checks | ForEach-Object { '{0} {1,-30} {2}' -f $icon[$_.Result], (T $_.Check), (T $_.Detail) }) -join "`r`n")
     $u.TxtVerVerdict.Text = $V.Verdict
     $u.TxtVerVerdict.Foreground = Get-CkBrush $(if ($V.Failures) { '#DC2626' } elseif ($V.Warnings) { '#D97706' } else { '#16A34A' })
     $script:G.VerSha = $V.Sha256
@@ -917,31 +917,33 @@ function Show-CkErrorDetail([string]$Id) {
  </DockPanel>
 </Window>
 '@
+    # Textos fijos de la ventana en el idioma elegido
+    $xaml = [regex]::Replace($xaml, '(?<a>Content|Text)="(?<t>[^"{]{2,})"', { param($m) '{0}="{1}"' -f $m.Groups['a'].Value, [Security.SecurityElement]::Escape((T ([Net.WebUtility]::HtmlDecode($m.Groups['t'].Value)))) })
     $w = [Windows.Markup.XamlReader]::Parse($xaml)
     $d = @{ Window = $w }
     foreach ($m in [regex]::Matches($xaml, 'x:Name="([^"]+)"')) { $d[$m.Groups[1].Value] = $w.FindName($m.Groups[1].Value) }
     $w.Owner = $script:Ui.Window; $w.Icon = $script:Ui.Window.Icon
-    $w.Title = "$($tool.name) · por qué ha fallado"
+    $w.Title = T "$($tool.name) · por qué ha fallado"
     $d.DTitle.Text = $tool.name
-    $d.DSub.Text = "{0} · {1:HH:mm} · {2}" -f $e.Action, $e.Time, $(if ($help.Known) { 'error conocido' } else { 'error no catalogado' })
-    $d.DWhat.Text = "$($e.Action) $($tool.name): $($e.Message)"
-    $d.DCause.Text = $help.Cause; $d.DFix.Text = $help.Solution
+    $d.DSub.Text = "{0} · {1:HH:mm} · {2}" -f (T $e.Action), $e.Time, (T $(if ($help.Known) { 'error conocido' } else { 'error no catalogado' }))
+    $d.DWhat.Text = "$(T $e.Action) $($tool.name): $(T $e.Message)"
+    $d.DCause.Text = T $help.Cause; $d.DFix.Text = T $help.Solution
     $d.DEvidence.Text = ($evidence -join "`r`n")
     if (-not $evidence.Count) { $d.HEvidence.Visibility = 'Collapsed'; $d.DEvidence.Visibility = 'Collapsed' }
     foreach ($p in $script:AiProviders) { [void]$d.DAi.Items.Add((New-CkItem $p.Label $p)) }
     $last = try { (Get-Content (Join-Path (Get-CkFolder Config) 'ia.txt') -ErrorAction Stop).Trim() } catch { 'claude' }
     $d.DAi.SelectedIndex = [Math]::Max(0, [array]::IndexOf(@($script:AiProviders | ForEach-Object Id), $last))
     $script:G.Detail = @{ D = $d; Tool = $tool; E = $e; Help = $help; Ev = $evidence; Env = $envInfo }
-    $render = { $s = $script:G.Detail; $s.D.DReport.Text = Get-CkErrorReport -Tool $s.Tool -Action $s.E.Action -Message $s.E.Message -Help $s.Help -Evidence $s.Ev -Environment $s.Env -Anon ([bool]$s.D.DAnon.IsChecked) }
+    $render = { $s = $script:G.Detail; $s.D.DReport.Text = Get-CkErrorReport -Tool $s.Tool -Action $s.E.Action -Message $s.E.Message -Help $s.Help -Evidence $s.Ev -Environment $s.Env -Anon ([bool]$s.D.DAnon.IsChecked); if ([CyberKit.I18n]::Lang -ne 'es') { $s.D.DReport.Text += "`r`nResponde en: $(($script:Languages | Where-Object Code -eq ([CyberKit.I18n]::Lang)).Name)" } }
     & $render
     $d.DAnon.Add_Checked($render); $d.DAnon.Add_Unchecked($render)
-    $d.DCopy.Add_Click({ try { [System.Windows.Clipboard]::SetText($script:G.Detail.D.DReport.Text); $script:G.Detail.D.DHint.Text = 'Informe copiado al portapapeles.' } catch { $script:G.Detail.D.DHint.Text = 'No se pudo copiar: selecciona el informe y pulsa Ctrl+C.' } })
+    $d.DCopy.Add_Click({ try { [System.Windows.Clipboard]::SetText($script:G.Detail.D.DReport.Text); $script:G.Detail.D.DHint.Text = T 'Informe copiado al portapapeles.' } catch { $script:G.Detail.D.DHint.Text = T 'No se pudo copiar: selecciona el informe y pulsa Ctrl+C.' } })
     $d.DAsk.Add_Click({
             $s = $script:G.Detail; $ai = if ($s.D.DAi.SelectedItem) { $s.D.DAi.SelectedItem.Tag } else { $null }; if (-not $ai) { return }
             try { Set-Content (Join-Path (Get-CkFolder Config) 'ia.txt') $ai.Id -Encoding UTF8 } catch { }
-            try { [System.Windows.Clipboard]::SetText($s.D.DReport.Text) } catch { $s.D.DHint.Text = 'No se pudo copiar: selecciona el informe y pulsa Ctrl+C.'; return }
-            if ($ai.Url) { Start-Process $ai.Url; $s.D.DHint.Text = "Informe copiado. En $($ai.Label), pega con Ctrl+V y envía la consulta." }
-            else { $s.D.DHint.Text = 'Informe copiado al portapapeles: pégalo en la IA que prefieras con Ctrl+V.' }
+            try { [System.Windows.Clipboard]::SetText($s.D.DReport.Text) } catch { $s.D.DHint.Text = T 'No se pudo copiar: selecciona el informe y pulsa Ctrl+C.'; return }
+            if ($ai.Url) { Start-Process $ai.Url; $s.D.DHint.Text = T "Informe copiado. En $($ai.Label), pega con Ctrl+V y envía la consulta." }
+            else { $s.D.DHint.Text = T 'Informe copiado al portapapeles: pégalo en la IA que prefieras con Ctrl+V.' }
         })
     $d.DSave.Add_Click({
             $s = $script:G.Detail
@@ -949,7 +951,7 @@ function Show-CkErrorDetail([string]$Id) {
             $dlg.InitialDirectory = Get-CkFolder Exportaciones
             $dlg.FileName = 'Eureka_CyberKit_error_{0}_{1}.md' -f $s.Tool.id, (Get-Date -Format 'yyyyMMdd_HHmmss')
             $dlg.Filter = 'Markdown (*.md)|*.md|Texto (*.txt)|*.txt'
-            if ($dlg.ShowDialog($s.D.Window)) { [IO.File]::WriteAllText($dlg.FileName, $s.D.DReport.Text, (New-Object Text.UTF8Encoding $true)); $s.D.DHint.Text = "Informe guardado en $($dlg.FileName)" }
+            if ($dlg.ShowDialog($s.D.Window)) { [IO.File]::WriteAllText($dlg.FileName, $s.D.DReport.Text, (New-Object Text.UTF8Encoding $true)); $s.D.DHint.Text = T "Informe guardado en $($dlg.FileName)" }
         })
     $d.DLog.Add_Click({ $lf = Get-ChildItem (Get-CkFolder Registros) -Filter 'cyberkit-*.log' | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if ($lf) { Start-Process "$env:SystemRoot\System32\notepad.exe" $lf.FullName } })
     $d.DClose.Add_Click({ $script:G.Detail.D.Window.Close() })
@@ -1030,7 +1032,7 @@ function Update-CkKit {
     }
     $script:Ui.GridKit.ItemsSource = $list
     $free = try { $root = [IO.Path]::GetPathRoot($dest); $d = New-Object IO.DriveInfo $root; ' · {0:N1} GB libres en {1}' -f ($d.AvailableFreeSpace / 1GB), $root } catch { '' }
-    $script:Ui.TxtKitInfo.Text = "$($list.Count) herramientas$free"
+    $script:Ui.TxtKitInfo.Text = "$($list.Count) herramientas en el kit$free"
 }
 
 # ------------------------------------------------------------------ consultas cortas en segundo plano
@@ -1193,6 +1195,26 @@ function Complete-CkVulnScan($Rows, $Extra) {
 }
 
 
+# ------------------------------------------------------------------ idioma
+
+function Update-CkSearchText {
+    # El buscador también encuentra por la categoría traducida
+    foreach ($r in $script:Rows) { $t = $script:Cat.ById[$r.Id]; $r.Search = (@($t.name, $t.category, (T $t.category), $t.description, $t.id) -join ' ') }
+}
+
+function Set-CkLanguage([Parameter(Mandatory)][string]$Code) {
+    [CyberKit.I18n]::Lang = $Code
+    Update-CkI18nTree
+    foreach ($n in 'CmbCategory', 'CmbFilter') { foreach ($i in $script:Ui[$n].Items) { $i.Content = T $i.Uid }; $s = $script:Ui[$n].SelectedIndex; $script:Ui[$n].SelectedIndex = -1; $script:Ui[$n].SelectedIndex = $s }
+    foreach ($x in $script:Cat.Profiles) {
+        if ($script:NavButtons.ContainsKey($x.id)) { $script:NavButtons[$x.id].Content.Text = T $x.name; $script:NavButtons[$x.id].ToolTip = T $x.description }
+        foreach ($cb in $script:Ui.PnlWelcome.Children) { if ($cb.Tag -eq $x.id) { $cb.Content = T $x.name; $cb.ToolTip = T $x.description } }
+    }
+    Update-CkSearchText
+    if ($script:Ui.ViewVms.Visibility -eq 'Visible') { Update-CkVmView } else { $script:Ui.LstVms.Items.Clear() }
+    Save-CkUiPrefs
+}
+
 # ------------------------------------------------------------------ ventana
 
 function Show-CkGui {
@@ -1202,7 +1224,7 @@ function Show-CkGui {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
     if (-not ('CyberKit.ToolRow' -as [type])) {
         # Compilado en memoria: Smart App Control bloquea las DLL sin firmar creadas en disco
-        Add-Type -Path (Join-Path $script:Root 'UI\Rows.cs') -ReferencedAssemblies 'System.dll' -ErrorAction Stop
+        Add-Type -Path (Join-Path $script:Root 'UI\Rows.cs') -ReferencedAssemblies 'System', 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Xaml' -ErrorAction Stop
     }
     if (-not [System.Windows.Application]::Current) { [void](New-Object System.Windows.Application) }
     [System.Windows.Application]::Current.ShutdownMode = 'OnExplicitShutdown'
@@ -1218,16 +1240,26 @@ function Show-CkGui {
         if ($null -ne $el) { $script:Ui[$name] = $el }
     }
     $u = $script:Ui
+    $prefs = Get-CkPrefs
+    # Idioma: se registran los textos originales antes de que el código los cambie; después se traducen solos
+    Import-CkTranslations $script:Root
+    $code = if ($prefs.Language) { [string]$prefs.Language } else { Get-CkDefaultLanguage }
+    if (-not @($script:Languages | Where-Object Code -eq $code)) { $code = 'es' }
+    [CyberKit.I18n]::Lang = $code
+    $script:I18n.Converter = New-Object CyberKit.TrConverter
+    Register-CkI18nTree $win @('TxtUpdNotes', 'TxtVmResults', 'TxtVulnResult')
+    Update-CkI18nTree
+    foreach ($l in $script:Languages) { $i = New-Object System.Windows.Controls.ComboBoxItem; $i.Content = $l.Name; $i.Tag = $l.Code; [void]$u.CmbLang.Items.Add($i); if ($l.Code -eq $code) { $u.CmbLang.SelectedItem = $i } }
+    $u.CmbLang.Add_SelectionChanged({ $l = $script:Ui.CmbLang.SelectedItem; if ($l -and [string]$l.Tag -ne [CyberKit.I18n]::Lang) { Set-CkLanguage ([string]$l.Tag) } })
     $ico = Join-Path $script:Root 'UI\cyberkit.ico'
     if (Test-Path $ico) { try { $win.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object Uri $ico)) } catch { } }
-    $u.TxtVersion.Text = "v$(Get-CkVersion) · $(@($Catalog.Tools).Count) herramientas · $(if (Test-CkInstalled) { 'instalado' } elseif ($env:CFG_DATA) { 'portable' } else { 'carpeta' })"
+    $verText = "v$(Get-CkVersion) · $(@($Catalog.Tools).Count) herramientas · $(if (Test-CkInstalled) { 'instalado' } elseif ($env:CFG_DATA) { 'portable' } else { 'carpeta' })"
     # Firma de la propia aplicación: se comprueba el script principal (lo que ejecuta PowerShell)
     $selfSig = try { Get-AuthenticodeSignature (Join-Path $script:Root 'Eureka_CyberKit.ps1') } catch { $null }
-    $u.TxtVersion.Text += $(if ($selfSig -and $selfSig.Status -eq 'Valid') { ' · firmado por ' + ($selfSig.SignerCertificate.Subject -replace '^CN="?([^",]+).*', '$1') } elseif ($selfSig -and $selfSig.Status -ne 'NotSigned') { ' · ⚠ firma no válida' } else { ' · sin firmar' })
+    $u.TxtVersion.Text = $verText + $(if ($selfSig -and $selfSig.Status -eq 'Valid') { ' · firmado por ' + ($selfSig.SignerCertificate.Subject -replace '^CN="?([^",]+).*', '$1') } elseif ($selfSig -and $selfSig.Status -ne 'NotSigned') { ' · ⚠ firma no válida' } else { ' · sin firmar' })
     $u.TxtVersion.ToolTip = $(if ($selfSig -and $selfSig.Status -eq 'Valid') { "Código firmado y sin modificar desde su publicación ($($selfSig.SignerCertificate.Subject))." } elseif ($selfSig -and $selfSig.Status -ne 'NotSigned') { "La firma del código no es válida ($($selfSig.Status)): vuelve a descargar Eureka_CyberKit de su web oficial." } else { 'Esta copia no está firmada digitalmente. Las versiones publicadas se firman para que Windows confíe en ellas.' })
     $u.TxtHelpPaths.Text = "Datos y preferencias: $(Get-CkDataRoot)`nRegistro de actividad: $(Get-CkFolder Registros)"
 
-    $prefs = Get-CkPrefs
     $u.TxtDest.Text = $prefs.Destination
     $u.ChkSimulate.IsChecked = [bool]$prefs.Simulate
     if ($prefs.Mode -eq 'Portable') { $u.RadPortable.IsChecked = $true } else { $u.RadInstall.IsChecked = $true }
@@ -1237,6 +1269,7 @@ function Show-CkGui {
     $u.CmbFilter.SelectedIndex = 0
 
     Initialize-CkRows
+    Update-CkSearchText
     Set-CkTheme $prefs.Theme
 
     # Menú: solo el perfil de la sesión; los demás se eligen en «Cambiar de perfil…»
@@ -1287,7 +1320,7 @@ function Show-CkGui {
     $u.BtnVmDelete.Add_Click({ Invoke-CkVmAction { param($n) if (Confirm-Ck "Se borrará la máquina $n y su disco (no se puede deshacer). Evidencias y Resultados se conservan en el equipo. ¿Borrar?" 'Warning') { Remove-CkVm $n } } })
     $u.BtnVerRun.Add_Click({ Start-CkVerify })
     $u.BtnVerBrowse.Add_Click({
-            $d = New-Object Microsoft.Win32.OpenFileDialog; $d.Title = 'Archivo descargado que quieres verificar'
+            $d = New-Object Microsoft.Win32.OpenFileDialog; $d.Title = T 'Archivo descargado que quieres verificar'
             if ($d.ShowDialog($script:Ui.Window)) { $script:Ui.TxtVerPath.Text = $d.FileName }
         })
     $u.ViewVerify.Add_PreviewDragOver({ param($s, $e) $e.Effects = 'Copy'; $e.Handled = $true })
@@ -1438,7 +1471,7 @@ function Show-CkGui {
             $tmp = @(Get-CkTempItems)
             if ($tmp -and -not $script:G.Busy -and -not $script:G.CloseAfter) {
                 $est = ($tmp | ForEach-Object { Get-CkTempEstimate $_ } | Measure-Object -Sum).Sum
-                $ans = [System.Windows.MessageBox]::Show($script:Ui.Window, ("Instalaste {0} herramienta(s) en modo temporal:`n`n{1}`n`nSí: quitarlas ahora y cerrar (tiempo estimado {2}; algunos desinstaladores pueden pedir permiso de administrador).`nNo: conservarlas instaladas y cerrar.`nCancelar: seguir usando Eureka_CyberKit." -f $tmp.Count, (($tmp | ForEach-Object { '• ' + $_.name }) -join "`n"), (Format-CkDuration $est)), 'Eureka_CyberKit', 'YesNoCancel', 'Question')
+                $ans = [System.Windows.MessageBox]::Show($script:Ui.Window, (T ("Instalaste {0} herramienta(s) en modo temporal:`n`n{1}`n`nSí: quitarlas ahora y cerrar (tiempo estimado {2}; algunos desinstaladores pueden pedir permiso de administrador).`nNo: conservarlas instaladas y cerrar.`nCancelar: seguir usando Eureka_CyberKit." -f $tmp.Count, (($tmp | ForEach-Object { '• ' + $_.name }) -join "`n"), (Format-CkDuration $est))), 'Eureka_CyberKit', 'YesNoCancel', 'Question')
                 if ($ans -eq 'Cancel') { $e.Cancel = $true; return }
                 if ($ans -eq 'Yes') { $e.Cancel = $true; [void](Start-CkTempCleanup $true); return }
                 Clear-CkTempItems

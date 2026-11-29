@@ -4,7 +4,7 @@
 [![Licencia MIT](https://img.shields.io/github/license/juanraul86/Eureka_CyberKit?label=licencia)](LICENSE)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0F6CBD)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-2B5797)
-![Pruebas](https://img.shields.io/badge/pruebas-60%2F60%20%C2%B7%20205%2F205-2E7D32)
+![Pruebas](https://img.shields.io/badge/pruebas-65%2F65%20%C2%B7%20211%2F212-2E7D32)
 [![Documentación](https://img.shields.io/badge/docs-web-6A1B9A)](https://juanraul86.github.io/Eureka_CyberKit/)
 
 *English summary [below](#english).*
@@ -94,6 +94,12 @@ Mientras algo se actualiza, la columna *En este equipo / kit* muestra **«Actual
 
 Al quitar una herramienta (temporal o con *Desinstalar*) no se abre su asistente: Eureka_CyberKit lee en el registro cómo se instaló y usa el modo silencioso de su instalador (MSI, Inno Setup, NSIS, WiX Burn, install4j o el que declara el fabricante) antes de recurrir a winget.
 
+## Novedades de la 1.6.0
+
+**La interfaz, en 8 idiomas**: español, inglés, francés, portugués, euskera, catalán, valenciano y gallego. Se elige en la cabecera y cambia al momento; la primera vez se usa el idioma de Windows. Las fichas de las herramientas, el registro, la consola y la documentación siguen en español.
+
+![Eureka_CyberKit en inglés](Docs/img/10-idioma-ingles.jpg)
+
 ## Novedades de la 1.5.0
 
 - **Sesión de trabajo por perfil**: al empezar marcas uno o varios perfiles (por ejemplo, recoger con OSINT y analizar con Blue Team). La barra lateral muestra solo los de tu sesión en *MI SESIÓN*. Con *Cambiar de perfil…* vuelves a elegir. El perfil **«Mi selección»** guarda tu propia lista con *Guardar como mi perfil*.
@@ -155,6 +161,7 @@ Cada perfil incluye un consejo de uso (por ejemplo, trabajar siempre en máquina
 - Columna *En este equipo / kit*: detecta lo instalado (`winget export`, módulos de PowerShell) y lo que hay en el kit.
 - Modo simulación (no cambia nada), cancelación, registro en vivo y exportación de la lista a CSV.
 - Vista *Kit portable*: abrir cada herramienta, su carpeta o el índice, actualizar una o todas y quitarlas.
+- **8 idiomas**: español, inglés, francés, portugués, euskera, catalán, valenciano y gallego (las fichas de las herramientas, en español).
 - Tema claro/oscuro. No necesita administrador: cada instalador pide permiso solo si lo requiere.
 
 ## Consola
@@ -205,6 +212,10 @@ Añade una entrada en `Catalog/tools.json` y su `id` a uno o varios perfiles de 
 
 `install.type`: `winget`, `msstore`, `psgallery`, `feature`, `page`, `wslcore`, `wsldistro`, `wslapt` (paquetes de apt dentro de una distribución) y `recipe` (configuraciones automáticas). `portable.type`: `github` (asset = expresión regular), `githubsource`, `url` (admite `sha256`), `psgallery`, `page`. Las pruebas validan el catálogo y, con `-Online -Winget`, que cada fuente siga existiendo.
 
+## Añadir o corregir una traducción
+
+Las traducciones están en `Lang\*.tsv`: una fila por texto, con el español en la primera columna y un idioma por columna, separados por `|`. `\n` es un salto de línea y `{0}`, `{1}`… son huecos que hay que conservar. Las pruebas avisan de los textos sin traducir y de los huecos que faltan.
+
 ## Licencia
 
 MIT. Cada herramienta del catálogo tiene su propia licencia (indicada en su ficha); Eureka_CyberKit no redistribuye ninguna: las descarga de su origen oficial en tu equipo.
@@ -238,6 +249,6 @@ Other features:
   - clean snapshot and chain-of-custody log.
 - **Bootable USB builders:** Windows PE forensic USB and Kali Live.
 
-It never disables Microsoft Defender or adds exclusions. Offensive tools are flagged ⚠ and require you to confirm you are authorised. Use them only on systems you own or are allowed to test. The user interface and documentation are in Spanish.
+It never disables Microsoft Defender or adds exclusions. Offensive tools are flagged ⚠ and require you to confirm you are authorised. Use them only on systems you own or are allowed to test. The interface is available in English, Spanish, French, Portuguese, Basque, Catalan, Valencian and Galician; tool descriptions and documentation are in Spanish.
 
 **Download:** [latest release](https://github.com/juanraul86/Eureka_CyberKit/releases) (installer, portable single-file .exe, zip and USB builders). Requirements: Windows PowerShell 5.1, which ships with Windows, and winget for installs.

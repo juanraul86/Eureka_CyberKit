@@ -8,6 +8,7 @@
     <Border DockPanel.Dock="Top" Background="{DynamicResource Header}" Padding="20,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <ComboBox x:Name="CmbLang" Width="120" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" ToolTip="Idioma de la interfaz"/>
           <Button x:Name="BtnSandbox" Style="{StaticResource HeaderButton}" Content="Abrir en Sandbox" ToolTip="Abre Eureka_CyberKit dentro de Windows Sandbox: todo lo que instales allí desaparece al cerrarlo"/>
           <Button x:Name="BtnData" Style="{StaticResource HeaderButton}" Content="Carpeta de datos"/>
           <Button x:Name="BtnTheme" Style="{StaticResource HeaderButton}" Content="Tema: sistema"/>

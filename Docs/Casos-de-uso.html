@@ -25,7 +25,7 @@
     <li><a href="#grc">Vulnerabilidades y cumplimiento (GR-1 a GR-3)</a></li>
     <li><a href="#osint">OSINT e inteligencia (OS-1 a OS-3)</a></li>
     <li><a href="#home">Usuario doméstico (HO-1 a HO-3)</a></li>
-    <li><a href="#comunes">Casos comunes a todos (CO-1 a CO-14)</a></li>
+    <li><a href="#comunes">Casos comunes a todos (CO-1 a CO-15)</a></li>
     <li><a href="#verificacion">Estado de verificación de cada caso</a></li>
   </ol>
   <p class="note">Las herramientas ofensivas o intrusivas (⚠) solo deben usarse en sistemas propios, laboratorios o con autorización por escrito.</p>
@@ -256,6 +256,9 @@
     <b>Pasos</b><span>Máquinas virtuales → elegir VirtualBox (si vas a usar un adaptador Wi-Fi USB) o Hyper-V → <b>Levantar Kali Linux</b>. Cambiar la contraseña con <code>passwd</code> y conectar la red. Trabajar guardando los resultados en la carpeta compartida <code>resultados</code>; las evidencias del caso, en <code>evidencias</code> (solo lectura). Al terminar, apagar y <b>Volver a limpia</b></span>
     <b>Resultado</b><span>Entorno Kali completo, aislado del equipo, sin red hasta proteger la cuenta, con los resultados en el equipo con su huella y registro de custodia, y la máquina de vuelta a su estado original para el siguiente trabajo</span>
   </div>
+  <h3>CO-15 · Prefiero la aplicación en mi idioma</h3>
+  <p>Elige el idioma en la cabecera (español, inglés, francés, portugués, euskera, catalán, valenciano o gallego). Cambia al momento, sin reiniciar ni perder la selección, y se recuerda. Útil en equipos mixtos o en una máquina prestada. Las fichas de las herramientas siguen en español.</p>
+
   <h3>CO-13 · Defender ha parado la versión nueva de una herramienta</h3>
   <div class="kv">
     <b>Actor</b><span>Cualquiera que use herramientas de seguridad</span>
@@ -305,6 +308,7 @@
     <tr><td>CO-11 Equipo comprometido sin arrancar su Windows</td><td><span class="st wa">Parcial</span></td><td>Salvaguardas de los discos probadas de verdad; la generación de Windows PE no se puede probar en Windows Sandbox (se cierra al desmontar la imagen con DISM) y queda pendiente en Hyper-V, igual que el arranque en un equipo físico (ver <a href="Informe-de-pruebas.html">informe de pruebas</a>)</td></tr>
     <tr><td>CO-12 Kali completo y limpio</td><td><span class="st ok">Real</span></td><td>Con VirtualBox: imagen verificada (GPG + SHA-256), creada sin red, con carpetas compartidas e instantánea, arrancada hasta el inicio de sesión de Kali, vuelta a limpia, red conectada y borrada; desde la app y dos veces seguidas con caché. Hyper-V: pendiente del reinicio del equipo</td></tr>
     <tr><td>CO-13 Verificar una descarga</td><td><span class="st ok">Real</span></td><td>Chainsaw, Hayabusa y notepad.exe con Defender; huella falsa rechazada; consola y pruebas automáticas</td></tr>
+    <tr><td>CO-15 Idioma de la interfaz</td><td><span class="st ok">Real</span></td><td>Ventana real: cambio en caliente entre los idiomas y vuelta al español; 5 pruebas automáticas</td></tr>
     <tr><td>CO-14 Por qué ha fallado</td><td><span class="st ok">Real</span></td><td>Error real provocado (kit en una unidad inexistente): ventana con causa, solución, datos técnicos e informe para la IA</td></tr>
   </table>
   <p class="note">Pendiente para la siguiente ronda: instalar, si se decide, los paquetes de Kali de pentesting, malware y forense, y ejecutar las configuraciones automáticas (Sysmon, Firefox OSINT, Obsidian, laboratorio) dentro de Windows Sandbox.</p>
