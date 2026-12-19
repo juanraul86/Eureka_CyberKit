@@ -122,7 +122,7 @@ if ($CertificateThumbprint) {
 $common = @('/nologo', '/optimize+', '/platform:anycpu', '/target:winexe', "/win32icon:$ico", "/win32manifest:$(Join-Path $build 'app.manifest')",
             "/r:$fx\System.Windows.Forms.dll", "/r:$fx\System.dll")
 $codeSkip = '^(Build|Dist|Config|Registros|Kit|Exportaciones|Recetas|Sandbox-intercambio|Actualizaciones|Tests|\.git|\.github|Eureka_CyberKit_Datos)\\'
-# Docs\get.ps1 es el arranque web (irm | iex): no va dentro del programa ni se firma (debe seguir en ASCII sin BOM)
+# Docs\get.ps1 es el arranque web de una línea: no va dentro del programa ni se firma (debe seguir en ASCII sin BOM)
 $codeFiles = Get-ChildItem $root -Recurse -File -Force -Include *.ps1, *.psm1, *.xaml, *.cs, *.json, *.tsv | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $codeSkip -and $_.FullName.Substring($root.Length + 1) -ne 'Docs\get.ps1' } | Sort-Object FullName
 $manifest = Join-Path $obj 'manifest.txt'
 $lines = foreach ($f in $codeFiles) { '{0} {1}' -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash, $f.FullName.Substring($root.Length + 1).Replace('\', '/') }
