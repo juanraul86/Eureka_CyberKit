@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: Eureka.CyberKit
+PackageVersion: 1.6.0
+PackageLocale: es-ES
+Publisher: Juan Raúl Ruiz
+PublisherUrl: https://github.com/juanraul86
+PublisherSupportUrl: https://github.com/juanraul86/Eureka_CyberKit/issues
+Author: Juan Raúl Ruiz
+PackageName: Eureka_CyberKit
+PackageUrl: https://juanraul86.github.io/Eureka_CyberKit/
+License: MIT
+LicenseUrl: https://github.com/juanraul86/Eureka_CyberKit/blob/main/LICENSE
+ShortDescription: Laboratorio de ciberseguridad en Windows: 134 herramientas por perfil (Blue Team, Red Team, malware, GRC, OSINT, hogar), instaladas o portables verificadas, y Kali Linux en Hyper-V.
+Tags:
+- ciberseguridad
+- cybersecurity
+- pentesting
+- forensics
+- osint
+- blue-team
+- kali-linux
+ReleaseNotesUrl: https://github.com/juanraul86/Eureka_CyberKit/releases/tag/v1.6.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

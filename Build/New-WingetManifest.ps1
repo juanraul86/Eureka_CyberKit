@@ -64,7 +64,7 @@ $base.defaultLocale.1.9.0.schema.json
 PackageIdentifier: $Identifier
 PackageVersion: $version
 PackageLocale: es-ES
-Publisher: Eureka_CyberKit
+Publisher: Juan Raúl Ruiz
 PublisherUrl: https://github.com/$($Repo.Split('/')[0])
 PackageName: Eureka_CyberKit
 PackageUrl: https://github.com/$Repo

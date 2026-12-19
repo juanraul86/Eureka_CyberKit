@@ -31,3 +31,11 @@ img{max-width:100%;border:1px solid var(--bd);border-radius:6px;margin:8px 0}
 summary{cursor:pointer;font-weight:600;margin:8px 0}
 @media (max-width:640px){.kv{grid-template-columns:1fr}.kv b{margin-top:6px}}
 .si{color:var(--mu);background:color-mix(in srgb,var(--mu) 15%,transparent)}
+
+/* Portada: cabecera grande, botones y arranque con una línea */
+header.hero{text-align:center;padding:44px 16px 36px}header.hero h1{font-size:2.1rem}header.hero .tag{max-width:760px;margin:8px auto 0;font-size:1.1rem;opacity:1}
+.btn{display:inline-block;margin:18px 6px 0;padding:11px 20px;border-radius:6px;background:#fff;color:#0E7490;font-weight:600;text-decoration:none}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+.oneliner{max-width:720px;margin:24px auto 0;text-align:left}.oneliner p{margin:0 0 6px;font-size:1rem}.oneliner pre{margin:0;padding:12px 14px;border-radius:6px;background:rgba(0,0,0,.35);color:#fff;font:14px Consolas,'Cascadia Mono',monospace;white-space:pre-wrap;word-break:break-all}.oneliner pre code{background:none;border:0;padding:0;color:inherit;font:inherit}
+.oneliner .copy{margin-top:8px;padding:6px 14px;border:0;border-radius:6px;background:#fff;color:#111;font-weight:600;cursor:pointer}.oneliner .small{margin-top:8px;font-size:.9rem;opacity:.95}.oneliner a{color:#fff}
+.family{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}.family a{display:block;padding:14px 16px;border:1px solid rgba(127,127,127,.35);border-radius:8px;text-decoration:none;color:inherit}.family b{display:block;margin-bottom:4px}

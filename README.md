@@ -4,10 +4,24 @@
 [![Licencia MIT](https://img.shields.io/github/license/juanraul86/Eureka_CyberKit?label=licencia)](LICENSE)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0F6CBD)
 ![PowerShell 5.1](https://img.shields.io/badge/PowerShell-5.1-2B5797)
-![Pruebas](https://img.shields.io/badge/pruebas-65%2F65%20%C2%B7%20211%2F212-2E7D32)
+[![Pruebas](https://github.com/juanraul86/Eureka_CyberKit/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/juanraul86/Eureka_CyberKit/actions/workflows/tests.yml)
 [![Documentación](https://img.shields.io/badge/docs-web-6A1B9A)](https://juanraul86.github.io/Eureka_CyberKit/)
 
 *English summary [below](#english).*
+
+**[Web del proyecto](https://juanraul86.github.io/Eureka_CyberKit/)** · **[Descargar](https://github.com/juanraul86/Eureka_CyberKit/releases)**
+
+**Tu laboratorio de ciberseguridad en Windows: 134 herramientas por perfil, instaladas o portables verificadas, y Kali Linux en Hyper-V con un botón.**
+
+### Ábrelo con una línea
+
+En PowerShell, sin instalar nada:
+
+```powershell
+irm https://juanraul86.github.io/Eureka_CyberKit/get.ps1 | iex
+```
+
+Descarga la última versión, comprueba su huella SHA-256 con la que publica GitHub y la abre ([qué hace el script](https://github.com/juanraul86/Eureka_CyberKit/blob/main/Docs/get.ps1)). ¿Windows avisa al abrirlo? [Por qué pasa y cómo comprobar que es el original](https://juanraul86.github.io/Eureka_CyberKit/por-que-windows-avisa.html).
 
 Recopilatorio de **134 herramientas de ciberseguridad para Windows organizadas en 6 perfiles**: Blue Team y SOC, Red Team y pentesting, análisis de malware, GRC y cumplimiento, OSINT y usuario doméstico. Va en la línea de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils): eliges tu perfil, marcas lo que necesitas y Eureka_CyberKit hace una de estas dos cosas:
 
@@ -125,8 +139,9 @@ Al quitar una herramienta (temporal o con *Desinstalar*) no se abre su asistente
 
 ## Smart App Control, SmartScreen y antivirus
 
-Los ejecutables de esta versión **no están firmados todavía**, así que Smart App Control puede bloquearlos y SmartScreen mostrará «Windows protegió su PC» (*Más información › Ejecutar de todas formas*). Mientras tanto tienes dos alternativas:
+Los ejecutables de esta versión **no están firmados todavía**, así que Smart App Control puede bloquearlos y SmartScreen mostrará «Windows protegió su PC» (*Más información › Ejecutar de todas formas*). Mientras tanto tienes tres alternativas:
 
+- abrirlo con `irm https://juanraul86.github.io/Eureka_CyberKit/get.ps1 | iex`, que no deja la marca de «descargado de Internet» y, si Smart App Control está activado, usa el código fuente;
 - descomprimir `Eureka_CyberKit.zip` y abrir `Eureka_CyberKit.cmd`;
 - instalarlo con winget cuando el paquete esté aceptado, porque winget no deja la marca de «descargado de Internet».
 
@@ -215,6 +230,13 @@ Añade una entrada en `Catalog/tools.json` y su `id` a uno o varios perfiles de 
 ## Añadir o corregir una traducción
 
 Las traducciones están en `Lang\*.tsv`: una fila por texto, con el español en la primera columna y un idioma por columna, separados por `|`. `\n` es un salto de línea y `{0}`, `{1}`… son huecos que hay que conservar. Las pruebas avisan de los textos sin traducir y de los huecos que faltan.
+
+## La familia Eureka
+
+Herramientas gratuitas y de código abierto para técnicos de sistemas, de la misma familia:
+
+- **[Eureka_Utils](https://juanraul86.github.io/Eureka_Utils/)**: prepara equipos Windows 11 listos para trabajar: software, sin bloatware, dominio o Entra ID e Intune.
+- **[Eureka_CloudSpeed](https://juanraul86.github.io/Eureka_CloudSpeed/)**: ¿se ha caído Microsoft 365 o es tu red? Estado, latencia y velocidad de Azure, Microsoft 365 y AWS desde tu equipo.
 
 ## Licencia
 
