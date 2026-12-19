@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: Eureka.CyberKit
+PackageVersion: 1.6.0
+InstallerType: exe
+Scope: user
+InstallModes:
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Silent: /silencioso
+  SilentWithProgress: /silencioso
+UpgradeBehavior: install
+ProductCode: Eureka_CyberKit
+Installers:
+- Architecture: neutral
+  InstallerUrl: https://github.com/juanraul86/Eureka_CyberKit/releases/download/v1.6.0/Eureka_CyberKit_Setup.exe
+  InstallerSha256: D590421C5BFF68A4F698EE8FEF170D79069A10B3085563275A4B7EE7A245F4FA
+ManifestType: installer
+ManifestVersion: 1.9.0

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Eureka_CyberKit · Herramientas de ciberseguridad para Windows por perfil</title>
+<title>Eureka_CyberKit · Laboratorio de ciberseguridad para Windows: 134 herramientas por perfil y Kali en Hyper-V</title>
 <meta name="description" content="Eureka_CyberKit: 134 herramientas de ciberseguridad para Windows en 6 perfiles (Blue Team, Red Team, malware, GRC, OSINT, hogar), instalables o portables verificadas, con vulnerabilidades, verificador de descargas y laboratorio de Kali Linux. Gratis y de código abierto.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="keywords" content="ciberseguridad, herramientas de ciberseguridad, Windows, Blue Team, Red Team, pentesting, análisis de malware, forense, DFIR, OSINT, GRC, Kali Linux, Hyper-V, VirtualBox, winget, portable">
@@ -36,11 +36,15 @@
 </script>
 </head>
 <body>
-<header>
-  <h1>Eureka_CyberKit · Documentación</h1>
-  <p>Versión 1.6.0 · Herramientas de ciberseguridad por perfil, instalables o portables, con las buenas prácticas de cada perfil ya aplicadas</p>
+<header class="hero">
+  <h1>Eureka_CyberKit</h1>
+  <p class="tag">Tu laboratorio de ciberseguridad en Windows: 134 herramientas por perfil, instaladas o portables verificadas, y Kali Linux en Hyper-V con un botón. Gratis y de código abierto.</p>
+  <a class="btn" href="https://github.com/juanraul86/Eureka_CyberKit/releases">Descargar la última versión</a>
+  <a class="btn alt" href="https://github.com/juanraul86/Eureka_CyberKit">Código en GitHub</a>
+  <div class="oneliner"><p>O ábrelo con una sola línea en PowerShell, sin instalar nada:</p><pre><code id="cmd">irm https://juanraul86.github.io/Eureka_CyberKit/get.ps1 | iex</code></pre><button type="button" class="copy" data-copy="cmd" data-ok="Copiado">Copiar</button><p class="small">Descarga la última versión, comprueba su huella SHA-256 con la que publica GitHub y la abre. <a href="https://github.com/juanraul86/Eureka_CyberKit/blob/main/Docs/get.ps1">Ver el script</a> · <a href="por-que-windows-avisa.html">¿Por qué avisa Windows?</a></p></div>
 </header>
 <main>
+<img src="img/01-bienvenida.png" alt="Eureka_CyberKit: elección de perfil (Blue Team, Red Team, malware, GRC, OSINT y hogar)">
 <section>
   <div class="cards">
     <a class="card" href="Manual-de-uso-e-instalacion.html" style="text-decoration:none;color:inherit"><b>Manual de uso e instalación</b><span>Requisitos, instalación portable o instalada, primer uso, cada función paso a paso y solución de problemas.</span></a>
@@ -70,6 +74,12 @@
   </ol>
   <p class="note">Úsalo solo en sistemas propios o con autorización por escrito. Las herramientas marcadas con ⚠ son ofensivas o intrusivas.</p>
 </section>
+<section>
+<h2>La familia Eureka</h2>
+<p>Herramientas gratuitas y de código abierto para técnicos de sistemas:</p>
+<div class="family"><a href="https://juanraul86.github.io/Eureka_Utils/"><b>Eureka_Utils</b>Prepara equipos Windows 11 listos para trabajar: software, sin bloatware, dominio o Entra ID e Intune.</a><a href="https://juanraul86.github.io/Eureka_CloudSpeed/"><b>Eureka_CloudSpeed</b>¿se ha caído Microsoft 365 o es tu red? Estado, latencia y velocidad de Azure, Microsoft 365 y AWS desde tu equipo.</a></div>
+</section>
 </main>
+<script>document.querySelectorAll('button.copy').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-copy')).textContent;navigator.clipboard.writeText(t).then(function(){var o=b.textContent;b.textContent=b.getAttribute('data-ok');setTimeout(function(){b.textContent=o},2000)})})})</script>
 </body>
 </html>

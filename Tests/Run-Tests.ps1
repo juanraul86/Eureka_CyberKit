@@ -29,8 +29,16 @@ Test-It 'Sintaxis de todos los .ps1 y .psm1' {
     if ($bad) { throw ($bad -join '; ') }
 }
 Test-It 'Scripts en UTF-8 con BOM (PowerShell 5.1)' {
-    $bad = foreach ($f in Get-ChildItem $root -Recurse -Include *.ps1, *.psm1) { $b = [IO.File]::ReadAllBytes($f.FullName); if ($b.Length -lt 3 -or $b[0] -ne 0xEF -or $b[1] -ne 0xBB -or $b[2] -ne 0xBF) { $f.Name } }
+    $bad = foreach ($f in Get-ChildItem $root -Recurse -Include *.ps1, *.psm1 | Where-Object FullName -ne (Join-Path $root 'Docs\get.ps1')) { $b = [IO.File]::ReadAllBytes($f.FullName); if ($b.Length -lt 3 -or $b[0] -ne 0xEF -or $b[1] -ne 0xBB -or $b[2] -ne 0xBF) { $f.Name } }
     if ($bad) { throw "sin BOM: $($bad -join ', ')" }
+}
+Test-It 'Arranque web (Docs\get.ps1): ASCII sin BOM, descarga el portable y comprueba la huella' {
+    $f = Join-Path $root 'Docs\get.ps1'; $b = [IO.File]::ReadAllBytes($f)
+    if (@($b | Where-Object { $_ -ge 0x80 }).Count) { throw 'contiene caracteres no ASCII (irm | iex en PowerShell 5.1 los estropea)' }
+    $t = [IO.File]::ReadAllText($f)
+    foreach ($s in "'juanraul86/Eureka_CyberKit'", "'Eureka_CyberKit_Portable.exe'", 'Get-FileHash', 'digest', 'irm https://juanraul86.github.io/Eureka_CyberKit/get.ps1 | iex') { if (-not $t.Contains($s)) { throw "falta: $s" } }
+    if (-not (Get-Content (Join-Path $root 'Build\Build-Exe.ps1') -Raw).Contains('Eureka_CyberKit_Portable.exe')) { throw 'Build-Exe ya no genera Eureka_CyberKit_Portable.exe' }
+    if (-not (Get-Content (Join-Path $root 'README.md') -Raw).Contains('irm https://juanraul86.github.io/Eureka_CyberKit/get.ps1 | iex')) { throw 'el README no muestra la orden de arranque' }
 }
 $cat = Get-CkCatalog
 Test-It 'Catálogo sin problemas (Test-CkCatalog)' { $p = Test-CkCatalog $cat; if ($p.Count) { throw ($p -join '; ') } }

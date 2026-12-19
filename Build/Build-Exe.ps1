@@ -85,7 +85,7 @@ if (-not (Test-Path $uiIco) -or (Get-FileHash $ico).Hash -ne (Get-FileHash $uiIc
 
 # ---------------------------------------------------------------- archivos del programa
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-$skip = '^(\.git|\.github|Tests|Build|Dist|Config|Registros|Kit|Exportaciones|Recetas|Sandbox-intercambio|Actualizaciones|Eureka_CyberKit_Datos|Docs\\capturas-temp)(\\|$)|\.exe$|\.log$|\.(bak|tmp)$|^(\.gitignore|instalado\.txt|index\.html|robots\.txt|sitemap\.xml)$'
+$skip = '^(\.git|\.github|winget|Tests|Build|Dist|Config|Registros|Kit|Exportaciones|Recetas|Sandbox-intercambio|Actualizaciones|Eureka_CyberKit_Datos|Docs\\capturas-temp)(\\|$)|\.exe$|\.log$|\.(bak|tmp)$|^(\.gitignore|instalado\.txt|index\.html|robots\.txt|sitemap\.xml)$|^Docs\\get\.ps1$'
 $files = @(Get-ChildItem $root -Recurse -File -Force | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $skip })
 function New-CkZip([string]$Path, $Items, [string]$Prefix, [hashtable]$Extra = @{}) {
     if (Test-Path $Path) { Remove-Item $Path -Force }
@@ -108,7 +108,7 @@ if ($CertificateThumbprint) {
     $cert = Get-ChildItem Cert:\CurrentUser\My, Cert:\LocalMachine\My -CodeSigningCert | Where-Object { $_.Thumbprint -eq $CertificateThumbprint } | Select-Object -First 1
     if (-not $cert) { throw "No se encuentra el certificado de firma de código $CertificateThumbprint" }
     if ($cert.PublicKey.Oid.FriendlyName -ne 'RSA') { throw 'Smart App Control no admite firmas ECC: hace falta un certificado RSA.' }
-    $toSign = @(Get-ChildItem $root -Recurse -File -Include *.ps1, *.psm1 | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch '^(Tests|Recetas|Sandbox-intercambio|Dist|Build\\obj)\\' })
+    $toSign = @(Get-ChildItem $root -Recurse -File -Include *.ps1, *.psm1 | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch '^(Tests|Recetas|Sandbox-intercambio|Dist|Build\\obj)\\|^Docs\\get\.ps1$' })
     foreach ($s in $toSign) {
         $cur = Get-AuthenticodeSignature -FilePath $s.FullName
         if ($cur.Status -eq 'Valid' -and $cur.SignerCertificate.Thumbprint -eq $cert.Thumbprint) { continue }
@@ -122,7 +122,8 @@ if ($CertificateThumbprint) {
 $common = @('/nologo', '/optimize+', '/platform:anycpu', '/target:winexe', "/win32icon:$ico", "/win32manifest:$(Join-Path $build 'app.manifest')",
             "/r:$fx\System.Windows.Forms.dll", "/r:$fx\System.dll")
 $codeSkip = '^(Build|Dist|Config|Registros|Kit|Exportaciones|Recetas|Sandbox-intercambio|Actualizaciones|Tests|\.git|\.github|Eureka_CyberKit_Datos)\\'
-$codeFiles = Get-ChildItem $root -Recurse -File -Force -Include *.ps1, *.psm1, *.xaml, *.cs, *.json, *.tsv | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $codeSkip } | Sort-Object FullName
+# Docs\get.ps1 es el arranque web (irm | iex): no va dentro del programa ni se firma (debe seguir en ASCII sin BOM)
+$codeFiles = Get-ChildItem $root -Recurse -File -Force -Include *.ps1, *.psm1, *.xaml, *.cs, *.json, *.tsv | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $codeSkip -and $_.FullName.Substring($root.Length + 1) -ne 'Docs\get.ps1' } | Sort-Object FullName
 $manifest = Join-Path $obj 'manifest.txt'
 $lines = foreach ($f in $codeFiles) { '{0} {1}' -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash, $f.FullName.Substring($root.Length + 1).Replace('\', '/') }
 [IO.File]::WriteAllLines($manifest, [string[]]$lines, (New-Object Text.UTF8Encoding $false))
